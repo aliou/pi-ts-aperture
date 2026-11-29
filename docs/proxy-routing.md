@@ -10,8 +10,8 @@ Read this before changing proxy mode (`extensions/aperture/proxy/`) or the dedic
 
 - Request model ids are provider-qualified (`provider/model-id`). Path-embedding APIs (Gemini, Vertex, Bedrock) are the exception: they keep bare ids, because the gateway only accepts bare ids in URL paths.
 - `getModels()` keeps bare ids, so the model picker is unaffected.
-- Proxy streams rewrite `model` on emitted assistant messages back to the bare id (`proxy/model-id.ts`). Pi restores a resumed session's model from the last assistant message.
-- Before dispatch, `withRequestModelId` changes matching assistant messages to use the request id, so pi-ai keeps reasoning and signatures. A message matches only when its local provider, API, and public model id all match. Never mutate session history or relabel turns from other models.
+- Pi restores a resumed session's model from the last assistant message, so emitted messages must carry the id Pi registered, not the request id. `withModelId` (`src/model-id.ts`) rewrites them: proxy streams back to the bare id, and dedicated dispatch (`src/api-routing.ts`) back to the qualified catalog id whenever it strips the `provider/` prefix for a path-embedding API.
+- Before dispatch, `withRequestModelId` (`src/model-id.ts`) changes matching assistant messages to use the request id, so pi-ai keeps reasoning and signatures. A message matches only when its local provider, API, and public model id all match. Never mutate session history or relabel turns from other models.
 
 ## Gateway URL
 
