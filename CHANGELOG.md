@@ -1,5 +1,11 @@
 # @aliou/pi-ts-aperture
 
+## 0.21.1
+
+### Patch Changes
+
+- 04a70ae: Fix resumed sessions not restoring the provider prefix on models whose API puts the model id in the URL path (Gemini, Vertex, Bedrock).
+
 ## 0.21.0
 
 ### Minor Changes
