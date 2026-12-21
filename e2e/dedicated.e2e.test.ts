@@ -1,3 +1,4 @@
+import createApertureProvider from "@aliou/pi-ts-aperture-provider";
 import type {
   Api,
   Model,
@@ -6,7 +7,6 @@ import type {
 } from "@earendil-works/pi-ai";
 import { isModelType } from "@earendil-works/pi-ai";
 import { beforeAll, describe, expect, test } from "vitest";
-import createApertureProvider from "../provider";
 import {
   DEDICATED_CLASSIFIER_MODELS,
   DEDICATED_MODELS,
