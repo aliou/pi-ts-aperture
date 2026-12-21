@@ -37,6 +37,7 @@ export interface DedicatedProviderSelection {
   id: string;
   enabled: boolean;
   api?: Api;
+  models?: readonly string[];
 }
 
 /**
@@ -86,9 +87,24 @@ export function filterProviders(
     (provider) => !provider.requires_client_auth,
   );
   const selected = new Set(selection.filter((p) => p.enabled).map((p) => p.id));
-  return selection.length > 0
-    ? callable.filter((provider) => selected.has(provider.id))
-    : callable;
+  const chosen =
+    selection.length > 0
+      ? callable.filter((provider) => selected.has(provider.id))
+      : callable;
+  const modelsByProvider = new Map(
+    selection.map((provider) => [provider.id, provider.models] as const),
+  );
+  return chosen.map((provider) => {
+    const models = modelsByProvider.get(provider.id);
+    return models === undefined
+      ? provider
+      : {
+          ...provider,
+          models: provider.models.filter((id) =>
+            models.includes(`${provider.id}/${id}`),
+          ),
+        };
+  });
 }
 
 export function buildModels(
@@ -280,6 +296,7 @@ export interface DedicatedCatalogOptions {
   getRegistryModels: () => readonly AnyModel[];
   classifierApis: ClassifierApis;
   notify?: (warning: string) => void;
+  onCatalog?: (models: AnyModel[], providers: ApertureProvider[]) => void;
 }
 
 /**
@@ -293,8 +310,8 @@ export interface DedicatedCatalogOptions {
  * (`context.publish({ persist })`). Fetch failures propagate so the host
  * reports them; the caller retains the previous model list.
  */
-export async function refreshDedicatedCatalog(
-  context: RefreshModelsContext,
+export async function fetchDedicatedCatalog(
+  signal: AbortSignal | undefined,
   options: DedicatedCatalogOptions,
 ): Promise<AnyModel[]> {
   const {
@@ -305,26 +322,18 @@ export async function refreshDedicatedCatalog(
     classifierApis,
     notify,
   } = options;
-
-  const catalogKey = buildCatalogKey(gatewayUrl, providers);
-
-  if (!context.allowNetwork) {
-    return storedCatalogModels(context.stored, catalogKey);
-  }
-
   const client = new ApertureClient(gatewayUrl);
   const [gatewayProviders, modelsDev] = await Promise.all([
-    client.providers(context.signal),
-    fetchModelsDevCatalog({ signal: context.signal }),
+    client.providers(signal),
+    fetchModelsDevCatalog({ signal }),
   ]);
-  const callable = filterProviders(gatewayProviders, providers);
+  const callable = filterProviders(gatewayProviders, []);
   const apiOverrides = new Map(
-    providers
-      .filter((p) => p.enabled && p.api)
-      .map((p) => [p.id, p.api as Api]),
+    providers.flatMap((p) => (p.api ? [[p.id, p.api] as const] : [])),
   );
+  const selected = filterProviders(gatewayProviders, providers);
   const catalog = buildModels(
-    callable,
+    options.onCatalog === undefined ? selected : callable,
     gatewayUrl,
     baseUrl,
     getRegistryModels(),
@@ -333,9 +342,28 @@ export async function refreshDedicatedCatalog(
     classifierApis,
     notify,
   );
+  signal?.throwIfAborted();
+  if (options.onCatalog === undefined) return catalog;
+  options.onCatalog(catalog, callable);
+  const ids = new Set(
+    selected.flatMap((provider) =>
+      provider.models.map((id) => `${provider.id}/${id}`),
+    ),
+  );
+  return catalog.filter((model) => ids.has(model.id));
+}
 
-  context.signal?.throwIfAborted();
+export async function refreshDedicatedCatalog(
+  context: RefreshModelsContext,
+  options: DedicatedCatalogOptions,
+): Promise<AnyModel[]> {
+  const catalogKey = buildCatalogKey(options.gatewayUrl, options.providers);
 
+  if (!context.allowNetwork) {
+    return storedCatalogModels(context.stored, catalogKey);
+  }
+
+  const catalog = await fetchDedicatedCatalog(context.signal, options);
   const entry: DedicatedStoreEntry = {
     models: catalog,
     checkedAt: Date.now(),
