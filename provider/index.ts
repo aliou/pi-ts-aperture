@@ -49,7 +49,7 @@ export interface ApertureProviderOptions {
   registryModels?: () => readonly AnyModel[];
   /** Gateway providers to include and their api overrides. Empty = all callable providers. */
   providers?: readonly DedicatedProviderSelection[];
-  /** Referer and session-id provenance headers. On by default. */
+  /** Optional Referer and session-id provenance headers. Session attribution is on by default. */
   provenance?: ProvenanceOptions;
 }
 
@@ -93,10 +93,14 @@ export default function createApertureProvider(
   }
   const baseUrl = providerBaseUrl(gatewayUrl);
   const provenanceHeaders = provenanceRequestHeaders(options.provenance);
+  const sessionHeaders =
+    options.provenance?.enabled === false
+      ? []
+      : options.provenance?.sessionHeaders;
   const upstreams: ApiUpstreams = (api) => {
     const upstream = lazyUpstreams(api);
     if (!upstream) return undefined;
-    return withProvenanceHeaders(upstream, provenanceHeaders);
+    return withProvenanceHeaders(upstream, provenanceHeaders, sessionHeaders);
   };
 
   return createDedicatedProvider(

@@ -143,9 +143,9 @@ describe("createApertureProvider", () => {
     });
   });
 
-  test("stamps Referer provenance on the provider by default", () => {
+  test("leaves Referer unset by default", () => {
     const provider = createApertureProvider({ baseUrl: GATEWAY });
-    expect(provider.headers).toEqual({ Referer: DEFAULT_ATTRIBUTION_URL });
+    expect(provider.headers).toBeUndefined();
   });
 
   test("drops provenance headers when disabled and honors a referer override", () => {
@@ -428,8 +428,8 @@ describe("createApertureProvider", () => {
 
 describe("provenanceRequestHeaders", () => {
   test.each([
-    [undefined, { Referer: DEFAULT_ATTRIBUTION_URL }],
-    [{}, { Referer: DEFAULT_ATTRIBUTION_URL }],
+    [undefined, undefined],
+    [{}, undefined],
     [
       { referer: "https://host.example/app" },
       { Referer: "https://host.example/app" },
@@ -458,9 +458,9 @@ describe("withProvenanceHeaders", () => {
     return { streams, calls };
   }
 
-  test("passes streams through when headers are undefined", () => {
+  test("passes streams through with no provenance configuration", () => {
     const { streams } = fakeStreams();
-    expect(withProvenanceHeaders(streams, undefined)).toBe(streams);
+    expect(withProvenanceHeaders(streams, undefined, [])).toBe(streams);
   });
 
   test("injects the session id per request and lets caller headers win", () => {
@@ -487,5 +487,19 @@ describe("withProvenanceHeaders", () => {
 
     wrapped.stream({} as never, context);
     expect(calls[2]).toEqual({ Referer: DEFAULT_ATTRIBUTION_URL });
+  });
+
+  test("supports multiple session header names", () => {
+    const { streams, calls } = fakeStreams();
+    const wrapped = withProvenanceHeaders(streams, undefined, [
+      "session-id",
+      "x-session-id",
+    ]);
+    wrapped.stream(
+      {} as never,
+      { messages: [] } as unknown as TranscriptContext,
+      { sessionId: "s-1" },
+    );
+    expect(calls[0]).toEqual({ "session-id": "s-1", "x-session-id": "s-1" });
   });
 });
