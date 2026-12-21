@@ -1,3 +1,4 @@
+import { normalizeInputUrl } from "@aliou/pi-ts-aperture-core/url";
 import {
   registerSettingsCommand,
   type SettingsCommandOptions,
@@ -7,7 +8,6 @@ import type {
   ExtensionAPI,
   ExtensionContext,
 } from "@earendil-works/pi-coding-agent";
-import { normalizeInputUrl } from "../../../src/url";
 import type {
   ApertureConfig,
   ResolvedConfig,

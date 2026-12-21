@@ -1,3 +1,4 @@
+import { normalizeInputUrl } from "@aliou/pi-ts-aperture-core/url";
 import {
   SettingsDetailEditor,
   type SettingsDetailField,
@@ -5,7 +6,6 @@ import {
   type SettingsSubmenuContext,
   type SettingsTheme,
 } from "@aliou/pi-utils-settings";
-import { normalizeInputUrl } from "../../../src/url";
 import type {
   ApertureConfig,
   ResolvedConfig,

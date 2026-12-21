@@ -1,3 +1,4 @@
+import { isSelectableApi } from "@aliou/pi-ts-aperture-core/api-selection";
 import {
   type ExtraSettingsTab,
   SettingsDetailEditor,
@@ -9,7 +10,6 @@ import type { ApertureProvider } from "@aliou/ts-aperture-client";
 import { ApertureClient } from "@aliou/ts-aperture-client";
 import type { AnyModel } from "@earendil-works/pi-ai";
 import type { Component } from "@earendil-works/pi-tui";
-import { isSelectableApi } from "../../../src/api-selection";
 import type {
   ApertureConfig,
   ProxiedProviderConfig,

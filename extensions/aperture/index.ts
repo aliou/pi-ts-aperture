@@ -1,10 +1,10 @@
+import { DEDICATED_PROVIDER_ID } from "@aliou/pi-ts-aperture-core/provider/dedicated";
+import { markRetryableApertureError } from "@aliou/pi-ts-aperture-core/retryable-errors";
 import type { AnyModel, AssistantMessage } from "@earendil-works/pi-ai";
 import type {
   ExtensionAPI,
   ExtensionContext,
 } from "@earendil-works/pi-coding-agent";
-import { DEDICATED_PROVIDER_ID } from "../../src/provider/dedicated";
-import { markRetryableApertureError } from "../../src/retryable-errors";
 import { configLoader } from "../shared/config/loader";
 import {
   APERTURE_FEATURE_REGISTER_EVENT,

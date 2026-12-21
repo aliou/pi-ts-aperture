@@ -1,7 +1,10 @@
-import { embedsModelIdInPath } from "../../../src/base-url-routing";
+import { embedsModelIdInPath } from "@aliou/pi-ts-aperture-core/base-url-routing";
 import type { AnyModel } from "../../shared/types";
 
-export { withModelId, withRequestModelId } from "../../../src/model-id";
+export {
+  withModelId,
+  withRequestModelId,
+} from "@aliou/pi-ts-aperture-core/model-id";
 
 export function qualifyModelId<T extends AnyModel>(
   providerName: string,

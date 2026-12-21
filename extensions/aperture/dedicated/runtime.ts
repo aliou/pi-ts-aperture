@@ -1,21 +1,24 @@
-import type { AnyModel } from "@earendil-works/pi-ai";
-import type { ExtensionAPI } from "@earendil-works/pi-coding-agent";
 import {
   APERTURE_OPENAI_DECISIONS_API,
   classify as classifyOpenAIDecisions,
-} from "../../../src/openai-decisions";
-import { refreshDedicatedCatalog } from "../../../src/provider/catalog";
+} from "@aliou/pi-ts-aperture-core/openai-decisions";
+import { refreshDedicatedCatalog } from "@aliou/pi-ts-aperture-core/provider/catalog";
 import {
   type ClassifierApis,
   createDedicatedProvider,
   DEDICATED_PROVIDER_ID,
   type RefreshDedicatedCatalog,
-} from "../../../src/provider/dedicated";
+} from "@aliou/pi-ts-aperture-core/provider/dedicated";
 import {
   APERTURE_SYSTEM_ONE_API,
   classify as classifySystemOne,
-} from "../../../src/system-one";
-import { resolveGatewayUrl, resolveProviderBaseUrl } from "../../../src/url";
+} from "@aliou/pi-ts-aperture-core/system-one";
+import {
+  resolveGatewayUrl,
+  resolveProviderBaseUrl,
+} from "@aliou/pi-ts-aperture-core/url";
+import type { AnyModel } from "@earendil-works/pi-ai";
+import type { ExtensionAPI } from "@earendil-works/pi-coding-agent";
 import { compatUpstreams } from "../../shared/api-routing";
 import { configLoader } from "../../shared/config/loader";
 

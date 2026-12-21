@@ -1,3 +1,19 @@
+import type { ApiUpstreams } from "@aliou/pi-ts-aperture-core/api-routing";
+import {
+  APERTURE_OPENAI_DECISIONS_API,
+  classify as classifyOpenAIDecisions,
+} from "@aliou/pi-ts-aperture-core/openai-decisions";
+import type { DedicatedProviderSelection } from "@aliou/pi-ts-aperture-core/provider/catalog";
+import { refreshDedicatedCatalog } from "@aliou/pi-ts-aperture-core/provider/catalog";
+import {
+  type ClassifierApis,
+  createDedicatedProvider,
+} from "@aliou/pi-ts-aperture-core/provider/dedicated";
+import {
+  APERTURE_SYSTEM_ONE_API,
+  classify as classifySystemOne,
+} from "@aliou/pi-ts-aperture-core/system-one";
+import { providerBaseUrl, toGatewayUrl } from "@aliou/pi-ts-aperture-core/url";
 import type {
   AnyModel,
   Api,
@@ -10,27 +26,11 @@ import { googleGenerativeAIApi } from "@earendil-works/pi-ai/api/google-generati
 import { googleVertexApi } from "@earendil-works/pi-ai/api/google-vertex.lazy";
 import { openAICompletionsApi } from "@earendil-works/pi-ai/api/openai-completions.lazy";
 import { openAIResponsesApi } from "@earendil-works/pi-ai/api/openai-responses.lazy";
-import type { ApiUpstreams } from "../src/api-routing";
-import {
-  APERTURE_OPENAI_DECISIONS_API,
-  classify as classifyOpenAIDecisions,
-} from "../src/openai-decisions";
-import type { DedicatedProviderSelection } from "../src/provider/catalog";
-import { refreshDedicatedCatalog } from "../src/provider/catalog";
-import {
-  type ClassifierApis,
-  createDedicatedProvider,
-} from "../src/provider/dedicated";
-import {
-  APERTURE_SYSTEM_ONE_API,
-  classify as classifySystemOne,
-} from "../src/system-one";
-import { providerBaseUrl, toGatewayUrl } from "../src/url";
 import type { ProvenanceOptions } from "./headers";
 import { provenanceRequestHeaders, withProvenanceHeaders } from "./headers";
 
-export type { DedicatedProviderSelection } from "../src/provider/catalog";
-export { DEDICATED_PROVIDER_ID } from "../src/provider/dedicated";
+export type { DedicatedProviderSelection } from "@aliou/pi-ts-aperture-core/provider/catalog";
+export { DEDICATED_PROVIDER_ID } from "@aliou/pi-ts-aperture-core/provider/dedicated";
 export {
   DEFAULT_ATTRIBUTION_URL,
   type ProvenanceOptions,

@@ -2,6 +2,7 @@
  * UrlStep -- TUI component for the Aperture URL input with inline health check.
  */
 
+import { normalizeInputUrl } from "@aliou/pi-ts-aperture-core/url";
 import type {
   SettingsTheme,
   WizardStepContext,
@@ -9,7 +10,6 @@ import type {
 import { ApertureClient } from "@aliou/ts-aperture-client";
 import type { Component, TUI } from "@earendil-works/pi-tui";
 import { Input, Key, matchesKey } from "@earendil-works/pi-tui";
-import { normalizeInputUrl } from "../../../src/url";
 
 export const SPINNER_FRAMES = [
   "⠋",

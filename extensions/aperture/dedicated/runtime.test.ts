@@ -1,3 +1,4 @@
+import type { ModelsDevCatalog } from "@aliou/pi-ts-aperture-core/model-metadata";
 import type {
   ApertureModelInfo,
   ApertureProvider,
@@ -16,7 +17,6 @@ import type {
 } from "@earendil-works/pi-ai";
 import { getModelType } from "@earendil-works/pi-ai";
 import { beforeEach, describe, expect, test, vi } from "vitest";
-import type { ModelsDevCatalog } from "../../../src/model-metadata";
 
 // vi.hoisted gives access to the mock fns inside hoisted vi.mock factories
 // (which run before top-level bindings are initialized).
@@ -44,9 +44,11 @@ vi.mock("@aliou/ts-aperture-client", () => ({
 }));
 
 // Mock the models.dev fetch; individual tests provide a catalog when needed.
-vi.mock("../../../src/model-metadata", async (importOriginal) => {
+vi.mock("@aliou/pi-ts-aperture-core/model-metadata", async (importOriginal) => {
   const original =
-    await importOriginal<typeof import("../../../src/model-metadata")>();
+    await importOriginal<
+      typeof import("@aliou/pi-ts-aperture-core/model-metadata")
+    >();
   return {
     ...original,
     fetchModelsDevCatalog: mocks.fetchModelsDevCatalog,

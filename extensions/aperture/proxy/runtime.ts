@@ -1,9 +1,12 @@
+import { isSelectableApi } from "@aliou/pi-ts-aperture-core/api-selection";
+import { getBaseUrlForApi } from "@aliou/pi-ts-aperture-core/base-url-routing";
+import {
+  resolveGatewayUrl,
+  resolveProviderBaseUrl,
+} from "@aliou/pi-ts-aperture-core/url";
 import type { ApertureProvider } from "@aliou/ts-aperture-client";
 import { ApertureClient } from "@aliou/ts-aperture-client";
 import { type AnyModel, isModelType } from "@earendil-works/pi-ai";
-import { isSelectableApi } from "../../../src/api-selection";
-import { getBaseUrlForApi } from "../../../src/base-url-routing";
-import { resolveGatewayUrl, resolveProviderBaseUrl } from "../../../src/url";
 import { buildStream, buildStreamSimple } from "../../shared/api-routing";
 import { configLoader } from "../../shared/config/loader";
 import type { ResolvedConfig } from "../../shared/config/types";

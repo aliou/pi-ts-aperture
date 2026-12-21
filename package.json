@@ -20,7 +20,6 @@
   },
   "files": [
     "dist",
-    "src",
     "extensions",
     "CHANGELOG.md",
     "README.md",
@@ -83,6 +82,7 @@
     "@aliou/biome-plugins": "^0.18.1",
     "@aliou/pi-neuralwatt": "^0.15.1",
     "@aliou/pi-synthetic": "^0.26.1",
+    "@aliou/pi-ts-aperture-core": "0.0.0",
     "@biomejs/biome": "^2.6.4",
     "@changesets/cli": "3.0.1",
     "@earendil-works/pi-ai": "1.5.0",
