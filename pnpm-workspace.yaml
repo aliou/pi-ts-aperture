@@ -1,5 +1,8 @@
 overrides:
+  "@earendil-works/pi-agent-core": 1.5.0
   "@earendil-works/pi-ai": 1.5.0
+  "@earendil-works/pi-coding-agent": 1.5.0
+  "@earendil-works/pi-schema": 1.5.0
   "@earendil-works/pi-tui": 1.5.0
   "@changesets/git": "4.0.0"
 
