@@ -47,9 +47,6 @@ describe.skipIf(!accessible)("Aperture access", () => {
     expect(providers.length).toBeGreaterThan(0);
 
     for (const provider of providers) {
-      console.log(
-        `${provider.id}: ${provider.models.length} models, compatibility ${JSON.stringify(provider.compatibility)}`,
-      );
       expect(provider.models.length).toBeGreaterThan(0);
       expect(provider.compatibility).toBeTypeOf("object");
     }
