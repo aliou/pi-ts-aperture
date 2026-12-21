@@ -33,9 +33,11 @@ const { buildNeuralwattProviderModels } = await import(
   "@aliou/pi-neuralwatt/extensions/provider/models/catalog.ts"
 );
 const { ApertureRuntime } = await import(
-  "../extensions/aperture/proxy/runtime"
+  "../packages/pi/extensions/aperture/proxy/runtime"
 );
-const { configLoader } = await import("../extensions/shared/config/loader");
+const { configLoader } = await import(
+  "../packages/pi/extensions/shared/config/loader"
+);
 
 const locals: Provider[] = [];
 registerSyntheticProvider({

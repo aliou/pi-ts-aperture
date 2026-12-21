@@ -8,14 +8,17 @@ export default defineConfig({
   resolve: {
     alias: {
       "@earendil-works/pi-coding-agent/modes": resolve(
-        "node_modules/@earendil-works/pi-coding-agent/dist/modes/index.js",
+        "packages/pi/node_modules/@earendil-works/pi-coding-agent/dist/modes/index.js",
       ),
     },
   },
   test: {
     testTimeout: 60_000,
     hookTimeout: 30_000,
-    include: ["extensions/**/*.test.ts", "packages/*/src/**/*.test.ts"],
+    include: [
+      "packages/pi/extensions/**/*.test.ts",
+      "packages/*/src/**/*.test.ts",
+    ],
     mockReset: true,
   },
 });
