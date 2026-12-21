@@ -4,7 +4,8 @@ Pi extension that routes LLM traffic and MCP tools through Tailscale Aperture, a
 
 ## Commands
 
-- Use pnpm. The pre-commit hook runs `typecheck`, `lint`, and `gen:schema`, and fails if `schema.json` is stale. When config types change, stage `schema.json`. Never edit it by hand.
+- Use pnpm. The pre-commit hook runs `typecheck`, `lint`, and `gen:schema`, and fails if `schema.json` is stale. When config types change, stage `schema.json`. Never edit it by hand. `lint` also validates the Roam plugin with `pi-roam plugin check`.
+- The package targets both the coding agent (`extensions/`) and Pi Roam (`plugin/aperture/`). Roam tests use Vitest and P4's `kindServer` and page stand-ins. Keep both targets in the existing scripts; do not add parallel Roam scripts.
 - Integration tests (`*.integration.test.ts`) hit a live Aperture instance and are skipped without credentials.
 
 ## Invariants
