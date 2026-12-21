@@ -5,7 +5,10 @@ settings:
   excludeLinksFromLockfile: false
 
 overrides:
+  '@earendil-works/pi-agent-core': 1.5.0
   '@earendil-works/pi-ai': 1.5.0
+  '@earendil-works/pi-coding-agent': 1.5.0
+  '@earendil-works/pi-schema': 1.5.0
   '@earendil-works/pi-tui': 1.5.0
   '@changesets/git': 4.0.0
 
@@ -20,7 +23,7 @@ importers:
         specifier: ^0.6.0
         version: 0.6.0(@earendil-works/pi-coding-agent@1.5.0(@aws-sdk/credential-provider-node@3.972.83)(@smithy/signature-v4@5.7.3)(supports-color@7.2.0)(zod@3.25.76))(@earendil-works/pi-tui@1.5.0)
       '@earendil-works/pi-schema':
-        specifier: '>=1.5.0'
+        specifier: 1.5.0
         version: 1.5.0
     devDependencies:
       '@aliou/biome-plugins':
@@ -86,7 +89,7 @@ packages:
     resolution: {integrity: sha512-svV/jq4LfwveEX7kup02KDIeIC8LNHctkTXc3BeuEHl2Z3TxGXj8/WSX/7BFVfTJ5XWjuqXh/wGD4TOH2hDErQ==}
     peerDependencies:
       '@earendil-works/pi-ai': 1.5.0
-      '@earendil-works/pi-coding-agent': '>=0.84.0'
+      '@earendil-works/pi-coding-agent': 1.5.0
       '@earendil-works/pi-tui': 1.5.0
     peerDependenciesMeta:
       '@earendil-works/pi-ai':
@@ -100,7 +103,7 @@ packages:
     resolution: {integrity: sha512-6ZBDWTStsoKZ7JG/JAuPl8CeaSnKf3O+PNwEzbPqh44KP2PYCE0ChYv3po6qgLY3R2EGH/vjJV2VI0to6FCjLg==}
     peerDependencies:
       '@earendil-works/pi-ai': 1.5.0
-      '@earendil-works/pi-coding-agent': '>=0.84.0'
+      '@earendil-works/pi-coding-agent': 1.5.0
       '@earendil-works/pi-tui': 1.5.0
       typebox: '*'
     peerDependenciesMeta:
@@ -117,7 +120,7 @@ packages:
     resolution: {integrity: sha512-eN8FrLTPvSqsuvHT3fuM3jNbPm974bcGUbp00BaM68BeW1qRmZBtfrOA/03fFeoF1jyIE1rkMWXywUo+pkpHIg==}
     hasBin: true
     peerDependencies:
-      '@earendil-works/pi-coding-agent': '>=0.74.0 <1'
+      '@earendil-works/pi-coding-agent': 1.5.0
       ts-json-schema-generator: '>=2.4.0 <3'
     peerDependenciesMeta:
       '@earendil-works/pi-coding-agent':
@@ -129,7 +132,7 @@ packages:
     resolution: {integrity: sha512-MkLCrH6Y150ilwbGXCwe/+/gICo61CUvpvqauLy8HIQ78/qvkWu6U5DawbikIahzv7ljF8lv8nQM20s5IAsRFw==}
     hasBin: true
     peerDependencies:
-      '@earendil-works/pi-coding-agent': '>=0.74.0 <2'
+      '@earendil-works/pi-coding-agent': 1.5.0
       ts-json-schema-generator: '>=2.4.0 <3'
     peerDependenciesMeta:
       '@earendil-works/pi-coding-agent':
@@ -140,7 +143,7 @@ packages:
   '@aliou/pi-utils-ui@0.4.1':
     resolution: {integrity: sha512-1oJraVjjlZD8UM41472MF1O8a41/4OvAxdH/HlQsahZH/gBkhahGw/EjlcVqXTWnCQfo+4X6PksRz63erNsPwQ==}
     peerDependencies:
-      '@earendil-works/pi-coding-agent': '>=0.74.0 <1'
+      '@earendil-works/pi-coding-agent': 1.5.0
       '@earendil-works/pi-tui': 1.5.0
     peerDependenciesMeta:
       '@earendil-works/pi-coding-agent':
@@ -151,7 +154,7 @@ packages:
   '@aliou/pi-utils-ui@0.5.1':
     resolution: {integrity: sha512-a+m9yo+No2mXBGitWk/sPep+FXam+w3oavpj80WgJRQsnyBzzjlzZFcBikhnweRifL8UASqbWWrHN4NjESIrRw==}
     peerDependencies:
-      '@earendil-works/pi-coding-agent': '>=0.74.0 <2'
+      '@earendil-works/pi-coding-agent': 1.5.0
       '@earendil-works/pi-tui': 1.5.0
     peerDependenciesMeta:
       '@earendil-works/pi-coding-agent':
@@ -162,7 +165,7 @@ packages:
   '@aliou/pi-utils-ui@0.6.0':
     resolution: {integrity: sha512-vIntLJiiz3at40VMJqA4JOcRZMEQt6TWf2UdFI5RnHXo0QTwkDSyV95+OeJUAMKqpCxu7mQQKJOTFS8v062vKQ==}
     peerDependencies:
-      '@earendil-works/pi-coding-agent': '>=0.74.0 <2'
+      '@earendil-works/pi-coding-agent': 1.5.0
       '@earendil-works/pi-tui': 1.5.0
     peerDependenciesMeta:
       '@earendil-works/pi-coding-agent':
@@ -1335,6 +1338,7 @@ packages:
   dts-resolver@3.0.0:
     resolution: {integrity: sha512-1T1f+z+4tl9XD+m+0HBgWoL/nm0bOIffyWaUuUSBlFg/86IWvfx+wjNaO/ybU0AJzG9/Mi5hBUgGV6zCmWEN7Q==}
     engines: {node: ^22.18.0 || >=24.0.0}
+    deprecated: 'Deprecated: oxc-resolver now has a built-in .d.ts resolver. Use ResolverFactory#resolveDtsSync from oxc-resolver >= 11.25.0 instead. See https://github.com/sxzz/dts-resolver#migration'
     peerDependencies:
       oxc-resolver: '>=11.0.0'
     peerDependenciesMeta:
@@ -1437,6 +1441,7 @@ packages:
   glob@13.0.6:
     resolution: {integrity: sha512-Wjlyrolmm8uDpm/ogGyXZXb1Z+Ca2B8NbJwqBVg0axK9GbBeoS7yGV6vjXnYdGm6X53iehEuxxbyiKp8QmN4Vw==}
     engines: {node: 18 || 20 || >=22}
+    deprecated: Old versions of glob are not supported, and contain widely publicized security vulnerabilities, which have been fixed in the current version. Please update. Support for old versions may be purchased (at exorbitant rates) by contacting i@izs.me
 
   google-auth-library@10.5.0:
     resolution: {integrity: sha512-7ABviyMOlX5hIVD60YOfHw4/CxOfBhyduaYB+wbFWCWoni4N7SLcV46hrVRktuBbZjFC9ONyqamZITN7q3n32w==}
@@ -2071,18 +2076,22 @@ packages:
   yuku-ast@0.19.0:
     resolution: {integrity: sha512-PyCsiScaelhxBGzL8dyeJkLqvRZycoh78R31Vrt/WqYrm0hMFoKwIw/X7Dx5mBKLWAMlV9I9HEyBOHnj2gZVyw==}
     engines: {node: '>=14.18.0'}
+    deprecated: 'Yuku is now one package with one core. Use "yuku" instead: https://yuku.fyi/javascript/. Existing installs keep working but get no more fixes.'
 
   yuku-codegen@0.19.0:
     resolution: {integrity: sha512-uymAKHjDuaP4BEpkXC/BSLz4DUEF5oArZ5AuD3888nb2miChjWSgpPdojEJxm3pjpXkgUaCRJQyNAbnMN33wHg==}
     engines: {node: '>=14.18.0'}
+    deprecated: 'Yuku is now one package with one core. Use "yuku" instead: https://yuku.fyi/javascript/. Existing installs keep working but get no more fixes.'
 
   yuku-core@0.19.0:
     resolution: {integrity: sha512-kYK9e1XdfirNhkipzW0wmMcSWcVF/CWnuugodfVYRCUwvoBefweL9HzB96OiKEhsx78V5WbUxbJqlizMX869Qg==}
     engines: {node: '>=14.18.0'}
+    deprecated: 'Yuku is now one package with one core. Use "yuku" instead: https://yuku.fyi/javascript/. Existing installs keep working but get no more fixes.'
 
   yuku-parser@0.19.0:
     resolution: {integrity: sha512-XrBh9ZiQK5mJVRxZBAvD6LwRyAYrK3MFtH3+onyuxFL5hFD44EC3QOmIC1FjTj6H2MMwq46/NAI+NZxLZPZgxg==}
     engines: {node: '>=14.18.0'}
+    deprecated: 'Yuku is now one package with one core. Use "yuku" instead: https://yuku.fyi/javascript/. Existing installs keep working but get no more fixes.'
 
   zod@3.25.76:
     resolution: {integrity: sha512-gzUt/qt81nXsFGKIFcC3YnfEAx5NkunCfnDlvuBSSFS02bcXu4Lmea0AFIUwbLWxWPx3d9p8S5QoaujKcNQxcQ==}
