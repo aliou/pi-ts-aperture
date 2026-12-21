@@ -1,10 +1,10 @@
-import type { Api } from "@earendil-works/pi-ai";
-import { getApiProvider } from "@earendil-works/pi-ai/compat";
 import {
   type ApiUpstreams,
   buildStreamSimple as buildStreamSimpleWith,
   buildStream as buildStreamWith,
-} from "../../src/api-routing";
+} from "@aliou/pi-ts-aperture-core/api-routing";
+import type { Api } from "@earendil-works/pi-ai";
+import { getApiProvider } from "@earendil-works/pi-ai/compat";
 
 /**
  * Compat-fed upstream resolver: dispatches to the API implementation the

@@ -1,6 +1,6 @@
+import { normalizeInputUrl } from "@aliou/pi-ts-aperture-core/url";
 import { buildSchemaUrl, ConfigLoader } from "@aliou/pi-utils-settings";
 import pkg from "../../../package.json" with { type: "json" };
-import { normalizeInputUrl } from "../../../src/url";
 import { DEFAULT_CONFIG } from "./defaults";
 import { migrations } from "./migration";
 import type { ApertureConfig, ResolvedConfig } from "./types";

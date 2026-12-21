@@ -1,13 +1,13 @@
+import {
+  getApiForCompatibility,
+  getSelectableApis,
+} from "@aliou/pi-ts-aperture-core/api-selection";
 import type {
   ExtraSettingsTabContext,
   Scope,
   SettingsDetailField,
 } from "@aliou/pi-utils-settings";
 import type { ProviderCompatibility } from "@aliou/ts-aperture-client";
-import {
-  getApiForCompatibility,
-  getSelectableApis,
-} from "../../../src/api-selection";
 import type {
   ApertureConfig,
   ResolvedConfig,

@@ -1,6 +1,7 @@
 import { mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { shouldUseGatewayRoot } from "@aliou/pi-ts-aperture-core/base-url-routing";
 import { ApertureClient } from "@aliou/ts-aperture-client";
 import type { AssistantMessage, CredentialStore } from "@earendil-works/pi-ai";
 import * as completionsAdapter from "@earendil-works/pi-ai/api/openai-completions";
@@ -13,7 +14,6 @@ import {
   SessionManager,
 } from "@earendil-works/pi-coding-agent";
 import { beforeEach, describe, expect, test, vi } from "vitest";
-import { shouldUseGatewayRoot } from "../../../src/base-url-routing";
 import { configLoader } from "../../shared/config/loader";
 import type { ResolvedConfig } from "../../shared/config/types";
 import type { Api, Model, SyncDeps } from "../../shared/types";

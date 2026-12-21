@@ -9,8 +9,8 @@
  * (`toolExposure`) and the connection is managed with `/mcp`.
  */
 
+import { resolveGatewayUrl } from "@aliou/pi-ts-aperture-core/url";
 import type { ExtensionAPI } from "@earendil-works/pi-coding-agent";
-import { resolveGatewayUrl } from "../../src/url";
 import { configLoader } from "../shared/config/loader";
 import {
   APERTURE_FEATURE_REGISTER_EVENT,

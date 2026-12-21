@@ -1,3 +1,5 @@
+import type { ModelsDevCatalog } from "@aliou/pi-ts-aperture-core/model-metadata";
+import { DEDICATED_PROVIDER_ID } from "@aliou/pi-ts-aperture-core/provider/dedicated";
 import type { ApertureProvider } from "@aliou/ts-aperture-client";
 import type {
   AnyModel,
@@ -12,8 +14,6 @@ import type {
 } from "@earendil-works/pi-ai";
 import { getModelType } from "@earendil-works/pi-ai";
 import { beforeEach, describe, expect, test, vi } from "vitest";
-import type { ModelsDevCatalog } from "../src/model-metadata";
-import { DEDICATED_PROVIDER_ID } from "../src/provider/dedicated";
 import type { ProvenanceOptions } from "./headers";
 import createApertureProvider, {
   DEFAULT_ATTRIBUTION_URL,
@@ -34,9 +34,11 @@ vi.mock("@aliou/ts-aperture-client", () => ({
   ApertureClient: mocks.client,
 }));
 
-vi.mock("../src/model-metadata", async (importOriginal) => {
+vi.mock("@aliou/pi-ts-aperture-core/model-metadata", async (importOriginal) => {
   const original =
-    await importOriginal<typeof import("../src/model-metadata")>();
+    await importOriginal<
+      typeof import("@aliou/pi-ts-aperture-core/model-metadata")
+    >();
   return {
     ...original,
     fetchModelsDevCatalog: mocks.fetchModelsDevCatalog,

@@ -16,7 +16,6 @@ export default defineConfig({
     testTimeout: 60_000,
     hookTimeout: 30_000,
     include: [
-      "src/**/*.test.ts",
       "extensions/**/*.test.ts",
       "provider/**/*.test.ts",
       "packages/*/src/**/*.test.ts",

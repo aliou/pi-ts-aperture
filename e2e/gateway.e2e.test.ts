@@ -1,11 +1,11 @@
+import { getSelectableApis } from "@aliou/pi-ts-aperture-core/api-selection";
+import { getBaseUrlForApi } from "@aliou/pi-ts-aperture-core/base-url-routing";
 import {
   ApertureClient,
   ApertureProviderSchema,
 } from "@aliou/ts-aperture-client";
 import { Value } from "typebox/value";
 import { describe, expect, test } from "vitest";
-import { getSelectableApis } from "../src/api-selection";
-import { getBaseUrlForApi } from "../src/base-url-routing";
 import { GATEWAY, isAccessible } from "./helpers";
 
 const accessible = await isAccessible(GATEWAY);
