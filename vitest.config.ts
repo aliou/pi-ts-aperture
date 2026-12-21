@@ -19,6 +19,8 @@ export default defineConfig({
       "src/**/*.test.ts",
       "extensions/**/*.test.ts",
       "provider/**/*.test.ts",
+      "plugin/**/*.test.ts",
+      "plugin/**/*.test.tsx",
     ],
     mockReset: true,
   },

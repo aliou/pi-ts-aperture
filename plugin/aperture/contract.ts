@@ -1,0 +1,138 @@
+import {
+  arr,
+  bool,
+  editor,
+  type JsonValue,
+  method,
+  nul,
+  obj,
+  oneOf,
+  opt,
+  type Schema,
+  str,
+  union,
+  unknown,
+} from "@earendil-works/p4/v1";
+import { McpServerId } from "@earendil-works/p4/v1/mcp";
+import { ModelProviderV5 } from "@earendil-works/p4/v1/providers";
+import { messages } from "./messages.ts";
+import { aperturePlugin } from "./plugin.ts";
+
+export const APERTURE_APIS = [
+  "openai-completions",
+  "anthropic-messages",
+  "openai-responses",
+  "google-generative-ai",
+  "google-vertex",
+  "bedrock-converse-stream",
+] as const;
+export const ApertureApi = oneOf(...APERTURE_APIS);
+
+const ApertureProviderSelectionV1 = obj({
+  id: str({ min: 1 }),
+  enabled: bool(),
+  api: opt(ApertureApi),
+});
+
+export const ApertureProviderSelection = obj({
+  id: str({ min: 1 }),
+  enabled: bool(),
+  api: opt(ApertureApi),
+  models: opt(arr(str())),
+});
+
+const CatalogModel = obj({
+  id: str(),
+  name: str(),
+  api: str(),
+  baseUrl: str(),
+  kind: oneOf("chat", "classifier"),
+});
+
+export const ApertureCatalogProvider = obj({
+  id: str(),
+  name: str(),
+  description: str(),
+  models: arr(CatalogModel),
+});
+
+export const ApertureAttribution = obj({
+  referer: obj({ enabled: bool(), value: str() }),
+  session: obj({ enabled: bool(), headers: arr(str()) }),
+});
+
+export const SESSION_ID_PLACEHOLDER = "$aperture-session-id";
+
+export const ApertureProviderKind = aperturePlugin
+  .thing("provider", {
+    implements: ModelProviderV5,
+    version: 1,
+    make: { atLeast: editor, for: "people" },
+    state: {
+      baseUrl: str(),
+      providers: arr(ApertureProviderSelectionV1),
+      routes: arr(obj({ model: str(), api: str(), baseUrl: str() })),
+    },
+    ticks: {},
+    input: obj({
+      baseUrl: str({ min: 1 }),
+      providers: opt(arr(ApertureProviderSelectionV1)),
+    }),
+  })
+  .evolve(
+    (e) =>
+      e
+        .state("providers", arr(ApertureProviderSelection))
+        .addState("catalogProviders", arr(ApertureCatalogProvider))
+        .addMethod(
+          "setProviderEnabled",
+          obj({ provider: str(), enabled: bool() }),
+          nul(),
+        )
+        .addMethod(
+          "setProviderApi",
+          obj({ provider: str(), api: union([ApertureApi, nul()]) }),
+          nul(),
+        )
+        .addMethod(
+          "setModelEnabled",
+          obj({ provider: str(), model: str(), enabled: bool() }),
+          nul(),
+        )
+        .addTick("configure", {
+          label: messages.message("configure"),
+          gives: ["setProviderEnabled", "setProviderApi", "setModelEnabled"],
+        }),
+    {
+      input: obj({
+        baseUrl: str({ min: 1 }),
+        providers: opt(arr(ApertureProviderSelection)),
+      }),
+      for: { configure: "people" },
+    },
+  )
+  .evolve((e) =>
+    e
+      .addState("attribution", bool())
+      .addState("mcpServer", union([McpServerId, nul()]))
+      .addMethod("setBaseUrl", obj({ baseUrl: str({ min: 1 }) }), nul())
+      .addMethod("setAttribution", obj({ enabled: bool() }), nul())
+      .addMethod("setMcpEnabled", obj({ enabled: bool() }), nul())
+      .changeTick("configure", {
+        gives: [
+          "setBaseUrl",
+          "setProviderEnabled",
+          "setProviderApi",
+          "setModelEnabled",
+          "setAttribution",
+          "setMcpEnabled",
+        ],
+      }),
+  )
+  .evolve((e) =>
+    e
+      .state("attribution", ApertureAttribution)
+      .addState("definitions", arr(unknown() as Schema<JsonValue>))
+      .args("setAttribution", ApertureAttribution),
+  )
+  .evolve((e) => e.removeState("definitions"));

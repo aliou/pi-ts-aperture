@@ -1,9 +1,26 @@
 {
   "$schema": "https://biomejs.dev/schemas/2.6.4/schema.json",
-  "extends": ["@aliou/biome-plugins/configs/pi-coding-agent-extension"],
+  "root": true,
+  "extends": [
+    "@aliou/biome-plugins/configs/pi-coding-agent-extension",
+    "@earendil-works/p4/biome.plugin.json"
+  ],
+  "formatter": {
+    "indentStyle": "space",
+    "indentWidth": 2,
+    "lineWidth": 80
+  },
   "files": {
-    "includes": ["**/*.ts", "**/*.json", "!schema.json"],
+    "includes": ["**/*.ts", "**/*.tsx", "**/*.json", "!schema.json"],
     "ignoreUnknown": true
   },
-  "plugins": ["@aliou/biome-plugins/no-homedir"]
+  "plugins": ["@aliou/biome-plugins/no-homedir"],
+  "overrides": [
+    {
+      "includes": ["plugin/**/*"],
+      "linter": {
+        "enabled": false
+      }
+    }
+  ]
 }
