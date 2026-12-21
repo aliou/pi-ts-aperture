@@ -1,5 +1,5 @@
+import type { ProviderCompatibility } from "@aliou/ts-aperture-client";
 import type { Api } from "@earendil-works/pi-ai";
-import type { ProviderCompatibility } from "./api/types";
 
 // Chat completions first: Aperture's default and the broadest mode for Pi's
 // tool-calling path. Flags with no Pi dispatch are not mappable.

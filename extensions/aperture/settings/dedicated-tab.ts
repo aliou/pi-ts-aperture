@@ -5,7 +5,7 @@ import {
   type SettingsSection,
   type SettingsSubmenuContext,
 } from "@aliou/pi-utils-settings";
-import { ApertureClient } from "../../../src/api/client";
+import { ApertureClient } from "@aliou/ts-aperture-client";
 import type {
   ApertureConfig,
   DedicatedProviderConfig,

@@ -1,7 +1,9 @@
+import {
+  ApertureClient,
+  ApertureProviderSchema,
+} from "@aliou/ts-aperture-client";
 import { Value } from "typebox/value";
 import { describe, expect, test } from "vitest";
-import { ApertureClient } from "../src/api/client";
-import { ApertureProviderSchema } from "../src/api/types";
 import { getSelectableApis } from "../src/api-selection";
 import { getBaseUrlForApi } from "../src/base-url-routing";
 import { GATEWAY, isAccessible } from "./helpers";

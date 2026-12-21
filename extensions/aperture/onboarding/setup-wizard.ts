@@ -6,9 +6,9 @@ import type {
   SettingsTheme,
   WizardStepContext,
 } from "@aliou/pi-utils-settings";
+import { ApertureClient } from "@aliou/ts-aperture-client";
 import type { Component, TUI } from "@earendil-works/pi-tui";
 import { Input, Key, matchesKey } from "@earendil-works/pi-tui";
-import { ApertureClient } from "../../../src/api/client";
 import { normalizeInputUrl } from "../../../src/url";
 
 export const SPINNER_FRAMES = [

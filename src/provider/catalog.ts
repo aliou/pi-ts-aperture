@@ -1,3 +1,5 @@
+import type { ApertureProvider } from "@aliou/ts-aperture-client";
+import { ApertureClient } from "@aliou/ts-aperture-client";
 import type {
   AnyModel,
   Api,
@@ -8,8 +10,6 @@ import type {
   RefreshModelsContext,
 } from "@earendil-works/pi-ai";
 import { getModelType } from "@earendil-works/pi-ai";
-import { ApertureClient } from "../api/client";
-import type { ApertureProvider } from "../api/types";
 import { getApiForCompatibility, isSelectableApi } from "../api-selection";
 import { getBaseUrlForApi } from "../base-url-routing";
 import {

@@ -8,13 +8,14 @@
  * nor surface stale-ctx extension errors when the runner is invalidated
  * while a gateway fetch is in flight.
  */
+
+import { ApertureClient } from "@aliou/ts-aperture-client";
 import {
   createEventBus,
   createExtensionRuntime,
   ExtensionRunner,
 } from "@earendil-works/pi-coding-agent";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
-import { ApertureClient } from "../../src/api/client";
 import { configLoader } from "../shared/config/loader";
 import type { Api, Model, Provider } from "../shared/types";
 import apertureFactory from "./index";
@@ -26,7 +27,7 @@ vi.mock("../shared/config/loader", () => ({
     getRawConfig: vi.fn().mockReturnValue({}),
   },
 }));
-vi.mock("../../src/api/client", () => ({ ApertureClient: vi.fn() }));
+vi.mock("@aliou/ts-aperture-client", () => ({ ApertureClient: vi.fn() }));
 
 const BASE_CONFIG = {
   baseUrl: "http://gateway.test",

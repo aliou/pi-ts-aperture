@@ -5,6 +5,8 @@
 import { mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import type { ApertureProvider } from "@aliou/ts-aperture-client";
+import { ApertureClient } from "@aliou/ts-aperture-client";
 import { createAssistantMessageEventStream } from "@earendil-works/pi-ai";
 import {
   type ExtensionAPI,
@@ -12,8 +14,6 @@ import {
   ModelRuntime,
 } from "@earendil-works/pi-coding-agent";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
-import { ApertureClient } from "../../src/api/client";
-import type { ApertureProvider } from "../../src/api/types";
 import type { ResolvedConfig } from "../shared/config/types";
 import { APERTURE_MODELS_SYNCED_EVENT } from "../shared/events";
 import type { Provider } from "../shared/types";
@@ -40,7 +40,7 @@ vi.mock("../shared/config/loader", () => ({
   },
 }));
 
-vi.mock("../../src/api/client", () => ({ ApertureClient: vi.fn() }));
+vi.mock("@aliou/ts-aperture-client", () => ({ ApertureClient: vi.fn() }));
 
 // Fake settings files without touching disk: hits return from the map,
 // everything else (including package reads at import time) delegates.

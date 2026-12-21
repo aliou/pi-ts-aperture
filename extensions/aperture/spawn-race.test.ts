@@ -1,5 +1,5 @@
+import { ApertureClient } from "@aliou/ts-aperture-client";
 import { expect, test, vi } from "vitest";
-import { ApertureClient } from "../../src/api/client";
 import { configLoader } from "../shared/config/loader";
 import type { Api, Model, Provider } from "../shared/types";
 import { ApertureRuntime } from "./proxy/runtime";
@@ -8,7 +8,7 @@ vi.mock("../shared/config/loader", () => ({
   configLoader: { getConfig: vi.fn() },
 }));
 
-vi.mock("../../src/api/client", () => ({
+vi.mock("@aliou/ts-aperture-client", () => ({
   ApertureClient: vi.fn(),
 }));
 

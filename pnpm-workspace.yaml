@@ -1,3 +1,8 @@
+packages:
+  - packages/*
+
+linkWorkspacePackages: true
+
 overrides:
   "@earendil-works/pi-agent-core": 1.5.0
   "@earendil-works/pi-ai": 1.5.0
