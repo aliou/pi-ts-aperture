@@ -343,3 +343,155 @@ describe("proxy shutdown cleanup", () => {
     expect(lifecycle.emitted).toContain(APERTURE_MODELS_SYNCED_EVENT);
   });
 });
+
+describe("unknown model warning", () => {
+  async function startSession(limits: {
+    context_window_tokens?: number;
+    max_output_tokens?: number;
+  }) {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => new Response("{}")),
+    );
+    vi.mocked(ApertureClient).mockImplementation(function (this: object) {
+      return Object.assign(this, {
+        providers: async (): Promise<ApertureProvider[]> => [
+          {
+            id: "acme",
+            name: "Acme",
+            description: "",
+            models: ["test-model"],
+            compatibility: { openai_chat: true },
+            modelInfoById: { "test-model": { id: "test-model", ...limits } },
+          },
+        ],
+      });
+    } as unknown as typeof ApertureClient);
+    mocks.config.dedicated = { enabled: true, providers: [] };
+    const registry = await ModelRuntime.create({
+      refreshOnCreate: false,
+      allowModelNetwork: false,
+    });
+    const handlers = new Map<string, LifecycleHandler[]>();
+    const synced = Promise.withResolvers<void>();
+    const pi = new Proxy(
+      {
+        on: (event: string, handler: LifecycleHandler) => {
+          handlers.set(event, [...(handlers.get(event) ?? []), handler]);
+        },
+        registerProvider: (provider: Provider) =>
+          registry.registerNativeProvider(provider),
+        events: {
+          on: () => {},
+          emit: (channel: string) => {
+            if (channel === APERTURE_MODELS_SYNCED_EVENT) synced.resolve();
+          },
+        },
+      },
+      { get: (t, p, r) => (p in t ? Reflect.get(t, p, r) : () => {}) },
+    );
+    const reply = {
+      role: "assistant",
+      provider: "aperture",
+      model: "acme/test-model",
+    };
+    const branch: unknown[] = [];
+    const notify = vi.fn();
+    const ctx = {
+      model: { provider: "aperture", id: "acme/test-model", api: "" },
+      modelRegistry: {
+        getAll: () => [...registry.getModels()],
+        getModelsOfType: () => [],
+        getProvider: (id: string) => registry.getProvider(id),
+        find: (provider: string, id: string) => registry.getModel(provider, id),
+        refresh: (options?: { allowNetwork?: boolean }) =>
+          registry.refresh({
+            allowNetwork: options?.allowNetwork ?? true,
+            providers: ["aperture"],
+          }),
+      },
+      sessionManager: { getBranch: () => [...branch] },
+      ui: { notify },
+    };
+    await factory(pi as unknown as ExtensionAPI);
+    const emit = async (event: { type: string; message?: unknown }) => {
+      for (const handler of handlers.get(event.type) ?? []) {
+        await handler(event, ctx);
+      }
+    };
+    return {
+      ctx,
+      notify,
+      emit,
+      start: async () => {
+        await emit({ type: "session_start" });
+        await synced.promise;
+        await new Promise<void>((resolve) => setImmediate(resolve));
+      },
+      respond: async () => {
+        branch.push({ type: "message", message: reply });
+        await emit({ type: "turn_end", message: reply });
+      },
+      persistReply: () => branch.push({ type: "message", message: reply }),
+    };
+  }
+
+  const virtual = { provider: "router", id: "auto", api: "pi-virtual" };
+
+  afterEach(() => {
+    mocks.config.dedicated = { enabled: false, providers: [] };
+    vi.unstubAllGlobals();
+  });
+
+  test("warns once at start and again after compaction", async () => {
+    const session = await startSession({});
+    await session.start();
+    await session.respond();
+    expect(session.notify).toHaveBeenCalledExactlyOnceWith(
+      "[aperture] acme/test-model: no context window or reasoning info, may not work as expected.",
+      "warning",
+    );
+    await session.emit({ type: "session_compact" });
+    expect(session.notify).toHaveBeenCalledTimes(2);
+  });
+
+  test("warns on a virtual model's first response", async () => {
+    const session = await startSession({});
+    session.ctx.model = virtual;
+    await session.start();
+    expect(session.notify).not.toHaveBeenCalled();
+    await session.respond();
+    expect(session.notify).toHaveBeenCalledOnce();
+  });
+
+  test("warns when resuming a virtual model session", async () => {
+    const session = await startSession({});
+    session.ctx.model = virtual;
+    session.persistReply();
+    await session.start();
+    expect(session.notify).toHaveBeenCalledOnce();
+  });
+
+  test("stays silent when an override sets the context window", async () => {
+    const session = await startSession({});
+    const { find } = session.ctx.modelRegistry;
+    session.ctx.modelRegistry.find = (provider, id) => {
+      const model = find(provider, id);
+      return model && { ...model, contextWindow: 500_000 };
+    };
+    await session.start();
+    await session.respond();
+    expect(session.notify).not.toHaveBeenCalled();
+  });
+
+  test("stays silent when the gateway reports limits", async () => {
+    const session = await startSession({
+      context_window_tokens: 128_000,
+      max_output_tokens: 32_000,
+    });
+    await session.start();
+    await session.respond();
+    await session.emit({ type: "session_compact" });
+    expect(session.notify).not.toHaveBeenCalled();
+  });
+});

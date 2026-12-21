@@ -30,6 +30,8 @@ Read this before changing proxy mode (`extensions/aperture/proxy/`) or the dedic
 
 Token limits advertised by the gateway's `/v1/models` outrank catalog metadata, because they describe the route rather than the model. Everything else resolves from `~/.pi/agent/models.json`, then the Pi registry, then models.dev. The extension config never persists a model cache.
 
+A dedicated model still on every default from `src/model-defaults.ts` counts as unknown, and the session warns when using it: at session start or resume, on model selection, on its first response (virtual models only reveal the routed model there), and again after each compaction.
+
 ## Classifiers
 
 A model served only over `/v1/systemone` becomes a classifier. A model served over `/v1/decisions` also gets an `openai-decisions` classifier. Classifiers are emitted only for APIs in the injected `classifierApis`. pi-ai does not export its classifier factories, so the clients are reimplemented in `src/`.

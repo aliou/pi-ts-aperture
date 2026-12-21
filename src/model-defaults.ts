@@ -22,6 +22,9 @@ function reportedLimit(value: number | undefined): number | undefined {
   return value !== undefined && value > 0 ? value : undefined;
 }
 
+export const DEFAULT_CONTEXT_WINDOW = 128_000;
+export const DEFAULT_MAX_TOKENS = 8_192;
+
 const TOKENS_PER_MILLION = 1_000_000;
 
 function parsePrice(value: string): number {
@@ -72,11 +75,11 @@ export function buildDefaultModelConfig(model: ApertureModelDefaultsInput) {
   const contextWindow =
     reportedLimit(model.limits?.context_window_tokens) ??
     metadata?.contextWindow ??
-    128_000;
+    DEFAULT_CONTEXT_WINDOW;
   const maxTokens =
     reportedLimit(model.limits?.max_output_tokens) ??
     metadata?.maxTokens ??
-    8_192;
+    DEFAULT_MAX_TOKENS;
 
   return {
     id,
@@ -108,7 +111,7 @@ export function buildClassifierModelConfig(
   const contextWindow =
     reportedLimit(model.limits?.context_window_tokens) ??
     model.metadata?.contextWindow ??
-    128_000;
+    DEFAULT_CONTEXT_WINDOW;
   return {
     id: model.id,
     name: model.metadata?.name ?? model.name ?? model.id,

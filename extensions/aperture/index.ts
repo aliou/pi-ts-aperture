@@ -20,6 +20,7 @@ import {
   reconcileDedicatedProvider,
   registerDedicatedProvider,
 } from "./dedicated/runtime";
+import { warnUnknownModel } from "./dedicated/unknown-model-warning";
 import { registerOnboarding } from "./onboarding";
 import { ApertureRuntime } from "./proxy/runtime";
 import { registerApertureSettings } from "./settings";
@@ -170,6 +171,15 @@ export default async function (pi: ExtensionAPI): Promise<void> {
   // revalidation via `ctx.modelRegistry.refresh()`. First run with no stored
   // catalog still resolves nothing until that first refresh lands.
   registerDedicatedProvider(pi, getRegistryModels);
+
+  const warnedModels = new Set<string>();
+  pi.on("model_select", (_event, ctx) => warnUnknownModel(ctx, warnedModels));
+  pi.on("turn_end", (_event, ctx) => warnUnknownModel(ctx, warnedModels));
+  pi.on("session_compact", (_event, ctx) => {
+    warnedModels.clear();
+    warnUnknownModel(ctx, warnedModels);
+  });
+
   let lastProxyProviders = configLoader
     .getConfig()
     .proxy.upstreamProviders.filter((p) => p.enabled !== false)
@@ -278,6 +288,7 @@ export default async function (pi: ExtensionAPI): Promise<void> {
       .then(() => {
         if (invalidated) return;
         emitModelsSynced(pi);
+        warnUnknownModel(ctx, warnedModels);
       })
       .catch(suppressStaleRejection);
   };
