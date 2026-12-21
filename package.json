@@ -42,6 +42,7 @@
   },
   "sideEffects": false,
   "dependencies": {
+    "@aliou/pi-ts-aperture-provider": "^0.21.1",
     "@aliou/pi-utils-settings": "^0.23.0",
     "@aliou/pi-utils-ui": "^0.6.0",
     "@aliou/ts-aperture-client": "^0.21.1",

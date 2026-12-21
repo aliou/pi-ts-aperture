@@ -15,11 +15,7 @@ export default defineConfig({
   test: {
     testTimeout: 60_000,
     hookTimeout: 30_000,
-    include: [
-      "extensions/**/*.test.ts",
-      "provider/**/*.test.ts",
-      "packages/*/src/**/*.test.ts",
-    ],
+    include: ["extensions/**/*.test.ts", "packages/*/src/**/*.test.ts"],
     mockReset: true,
   },
 });
