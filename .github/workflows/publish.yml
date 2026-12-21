@@ -54,7 +54,7 @@ jobs:
           const release = JSON.parse(fs.readFileSync('release.json', 'utf8'));
           const releases = release.releases?.filter(r => r.type !== 'none') || [];
 
-          const pkg = JSON.parse(fs.readFileSync('package.json', 'utf8'));
+          const pkg = JSON.parse(fs.readFileSync('packages/pi/package.json', 'utf8'));
           const packageName = pkg.name || 'unknown-package';
           const fallbackVersion = pkg.version || '0.0.0';
 
@@ -89,15 +89,24 @@ jobs:
         id: check-publish
         if: steps.changesets.outputs['has-changesets'] == 'false'
         run: |
-          PACKAGE_NAME=$(node -p "require('./package.json').name")
-          LOCAL_VERSION=$(node -p "require('./package.json').version")
-          REGISTRY_VERSION=$(npm view "$PACKAGE_NAME" version 2>/dev/null || echo "0.0.0")
-          if [ "$LOCAL_VERSION" != "$REGISTRY_VERSION" ]; then
-            echo "needs_staging=true" >> "$GITHUB_OUTPUT"
-            echo "version=$LOCAL_VERSION" >> "$GITHUB_OUTPUT"
-          else
-            echo "needs_staging=false" >> "$GITHUB_OUTPUT"
-          fi
+          node <<'NODE'
+          const { spawnSync } = require('node:child_process');
+          const fs = require('node:fs');
+          const path = require('node:path');
+          const unpublished = [];
+          for (const dir of fs.readdirSync('packages')) {
+            const manifest = path.join('packages', dir, 'package.json');
+            if (!fs.existsSync(manifest)) continue;
+            const pkg = JSON.parse(fs.readFileSync(manifest, 'utf8'));
+            if (pkg.private) continue;
+            const result = spawnSync('npm', ['view', pkg.name + '@' + pkg.version, 'version'], { encoding: 'utf8' });
+            if (result.status !== 0) {
+              unpublished.push({ name: pkg.name, version: pkg.version, dir: path.join('packages', dir) });
+            }
+          }
+          fs.appendFileSync(process.env.GITHUB_OUTPUT, 'packages=' + JSON.stringify(unpublished) + '\n');
+          fs.appendFileSync(process.env.GITHUB_OUTPUT, 'needs_staging=' + (unpublished.length > 0) + '\n');
+          NODE
 
       - name: Build packages
         if: steps.check-publish.outputs.needs_staging == 'true'
@@ -105,24 +114,46 @@ jobs:
 
       - name: Stage packages
         if: steps.check-publish.outputs.needs_staging == 'true'
-        run: npm stage publish
         env:
+          PACKAGES_JSON: ${{ steps.check-publish.outputs.packages }}
           NPM_CONFIG_PROVENANCE: true
+        run: |
+          node <<'NODE'
+          const { execFileSync, spawnSync } = require('node:child_process');
+          const path = require('node:path');
+          const packages = JSON.parse(process.env.PACKAGES_JSON);
+          for (const [index, pkg] of packages.entries()) {
+            const tarball = path.join(process.env.RUNNER_TEMP, 'package-' + index + '.tgz');
+            execFileSync('pnpm', ['pack', '--out', tarball], { cwd: pkg.dir, stdio: 'inherit' });
+            const result = spawnSync('npm', ['stage', 'publish', tarball], { encoding: 'utf8' });
+            process.stdout.write(result.stdout);
+            process.stderr.write(result.stderr);
+            if (result.status === 0) continue;
+            const alreadyStaged = result.stderr.includes('npm error code E409') && result.stderr.includes('Cannot stage previously published version');
+            if (!alreadyStaged) process.exit(result.status ?? 1);
+            console.log(pkg.name + '@' + pkg.version + ' is already staged');
+          }
+          NODE
 
       - name: Create GitHub releases
         if: steps.check-publish.outputs.needs_staging == 'true'
         env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          VERSION: ${{ steps.check-publish.outputs.version }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PACKAGES_JSON: ${{ steps.check-publish.outputs.packages }}
         run: |
-          TAG="v$VERSION"
-          git tag "$TAG"
-          git push origin "$TAG"
-          if ! gh release view "$TAG" >/dev/null 2>&1; then
-            awk -v v="$VERSION" '
-              $0 == "## " v { found=1; next }
-              found && /^## / { exit }
-              found { print }
-            ' CHANGELOG.md > /tmp/release-notes.md
-            gh release create "$TAG" --title "$TAG" --notes-file /tmp/release-notes.md
-          fi
+          node -e "JSON.parse(process.env.PACKAGES_JSON).forEach(p => console.log([p.name, p.version, p.dir].join('\t')))" > "$RUNNER_TEMP/releases.tsv"
+          while IFS=$'\t' read -r NAME VERSION DIR; do
+            TAG="$NAME@$VERSION"
+            if ! git rev-parse "$TAG" >/dev/null 2>&1; then
+              git tag "$TAG"
+              git push origin "$TAG"
+            fi
+            if ! gh release view "$TAG" >/dev/null 2>&1; then
+              awk -v v="$VERSION" '
+                $0 == "## " v { found=1; next }
+                found && /^## / { exit }
+                found { print }
+              ' "$DIR/CHANGELOG.md" > "$RUNNER_TEMP/release-notes.md"
+              gh release create "$TAG" --title "$TAG" --notes-file "$RUNNER_TEMP/release-notes.md"
+            fi
+          done < "$RUNNER_TEMP/releases.tsv"
