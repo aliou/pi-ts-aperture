@@ -1,5 +1,5 @@
+import type { ApertureProvider } from "@aliou/ts-aperture-client";
 import type { AnyModel } from "@earendil-works/pi-ai";
-import type { ApertureProvider } from "../../src/api/types";
 import type {
   DedicatedProviderConfig,
   ProxiedProviderConfig,

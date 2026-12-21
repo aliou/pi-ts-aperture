@@ -1,5 +1,8 @@
+import type {
+  ApertureModelLimits,
+  ApertureModelPricing,
+} from "@aliou/ts-aperture-client";
 import type { AnyModel } from "@earendil-works/pi-ai";
-import type { ApertureModelLimits, ApertureModelPricing } from "./api/types";
 import type { ModelMetadata } from "./model-metadata";
 
 export interface ApertureModelDefaultsInput {

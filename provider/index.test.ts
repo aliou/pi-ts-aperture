@@ -1,3 +1,4 @@
+import type { ApertureProvider } from "@aliou/ts-aperture-client";
 import type {
   AnyModel,
   Api,
@@ -11,7 +12,6 @@ import type {
 } from "@earendil-works/pi-ai";
 import { getModelType } from "@earendil-works/pi-ai";
 import { beforeEach, describe, expect, test, vi } from "vitest";
-import type { ApertureProvider } from "../src/api/types";
 import type { ModelsDevCatalog } from "../src/model-metadata";
 import { DEDICATED_PROVIDER_ID } from "../src/provider/dedicated";
 import type { ProvenanceOptions } from "./headers";
@@ -30,7 +30,7 @@ const mocks = vi.hoisted(() => ({
   ),
 }));
 
-vi.mock("../src/api/client", () => ({
+vi.mock("@aliou/ts-aperture-client", () => ({
   ApertureClient: mocks.client,
 }));
 

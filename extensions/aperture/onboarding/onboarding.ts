@@ -16,12 +16,12 @@ import {
   Wizard,
   type WizardStepContext,
 } from "@aliou/pi-utils-settings";
+import { ApertureClient } from "@aliou/ts-aperture-client";
 import type { AnyModel } from "@earendil-works/pi-ai";
 import type { Theme } from "@earendil-works/pi-coding-agent";
 import { getMarkdownTheme } from "@earendil-works/pi-coding-agent";
 import type { Component, TUI } from "@earendil-works/pi-tui";
 import { Box, Key, Markdown, matchesKey, Text } from "@earendil-works/pi-tui";
-import { ApertureClient } from "../../../src/api/client";
 import type {
   ApertureConfig,
   DedicatedProviderConfig,

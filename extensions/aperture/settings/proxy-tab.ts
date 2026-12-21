@@ -5,10 +5,10 @@ import {
   type SettingsSection,
   type SettingsSubmenuContext,
 } from "@aliou/pi-utils-settings";
+import type { ApertureProvider } from "@aliou/ts-aperture-client";
+import { ApertureClient } from "@aliou/ts-aperture-client";
 import type { AnyModel } from "@earendil-works/pi-ai";
 import type { Component } from "@earendil-works/pi-tui";
-import { ApertureClient } from "../../../src/api/client";
-import type { ApertureProvider } from "../../../src/api/types";
 import { isSelectableApi } from "../../../src/api-selection";
 import type {
   ApertureConfig,

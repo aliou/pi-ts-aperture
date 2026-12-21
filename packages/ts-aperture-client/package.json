@@ -1,0 +1,43 @@
+{
+  "name": "@aliou/ts-aperture-client",
+  "description": "HTTP client for the Tailscale Aperture gateway API",
+  "version": "0.21.1",
+  "type": "module",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/aliou/pi-ts-aperture",
+    "directory": "packages/ts-aperture-client"
+  },
+  "files": [
+    "dist",
+    "CHANGELOG.md",
+    "README.md"
+  ],
+  "exports": {
+    ".": {
+      "types": "./src/index.ts",
+      "import": "./src/index.ts"
+    }
+  },
+  "publishConfig": {
+    "access": "public",
+    "provenance": true,
+    "exports": {
+      ".": {
+        "types": "./dist/index.d.ts",
+        "import": "./dist/index.js"
+      }
+    }
+  },
+  "sideEffects": false,
+  "scripts": {
+    "build": "tsdown"
+  },
+  "dependencies": {
+    "@earendil-works/pi-schema": ">=1.5.0"
+  },
+  "devDependencies": {
+    "typebox": "^1.3.27"
+  }
+}

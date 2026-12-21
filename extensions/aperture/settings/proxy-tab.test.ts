@@ -1,6 +1,6 @@
 import type { SettingsTheme } from "@aliou/pi-utils-settings";
+import { ApertureClient } from "@aliou/ts-aperture-client";
 import { describe, expect, test, vi } from "vitest";
-import { ApertureClient } from "../../../src/api/client";
 import { DEFAULT_CONFIG } from "../../shared/config/defaults";
 import type {
   ApertureConfig,

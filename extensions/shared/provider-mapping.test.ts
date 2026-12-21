@@ -1,6 +1,6 @@
+import type { ApertureProvider } from "@aliou/ts-aperture-client";
 import type { Api, Model } from "@earendil-works/pi-ai";
 import { describe, expect, test } from "vitest";
-import type { ApertureProvider } from "../../src/api/types";
 import {
   mapDedicatedProviders,
   mapGatewayProxyProviders,

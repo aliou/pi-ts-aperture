@@ -1,6 +1,6 @@
+import type { ApertureProvider } from "@aliou/ts-aperture-client";
+import { ApertureClient } from "@aliou/ts-aperture-client";
 import { type AnyModel, isModelType } from "@earendil-works/pi-ai";
-import { ApertureClient } from "../../../src/api/client";
-import type { ApertureProvider } from "../../../src/api/types";
 import { isSelectableApi } from "../../../src/api-selection";
 import { getBaseUrlForApi } from "../../../src/base-url-routing";
 import { resolveGatewayUrl, resolveProviderBaseUrl } from "../../../src/url";

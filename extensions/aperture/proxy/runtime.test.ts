@@ -1,6 +1,7 @@
 import { mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { ApertureClient } from "@aliou/ts-aperture-client";
 import type { AssistantMessage, CredentialStore } from "@earendil-works/pi-ai";
 import * as completionsAdapter from "@earendil-works/pi-ai/api/openai-completions";
 import * as responsesAdapter from "@earendil-works/pi-ai/api/openai-responses";
@@ -12,7 +13,6 @@ import {
   SessionManager,
 } from "@earendil-works/pi-coding-agent";
 import { beforeEach, describe, expect, test, vi } from "vitest";
-import { ApertureClient } from "../../../src/api/client";
 import { shouldUseGatewayRoot } from "../../../src/base-url-routing";
 import { configLoader } from "../../shared/config/loader";
 import type { ResolvedConfig } from "../../shared/config/types";
@@ -25,7 +25,7 @@ vi.mock("../../shared/config/loader", () => ({
   },
 }));
 
-vi.mock("../../../src/api/client", () => ({
+vi.mock("@aliou/ts-aperture-client", () => ({
   ApertureClient: vi.fn(),
 }));
 

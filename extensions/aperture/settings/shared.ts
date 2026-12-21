@@ -3,7 +3,7 @@ import type {
   Scope,
   SettingsDetailField,
 } from "@aliou/pi-utils-settings";
-import type { ProviderCompatibility } from "../../../src/api/types";
+import type { ProviderCompatibility } from "@aliou/ts-aperture-client";
 import {
   getApiForCompatibility,
   getSelectableApis,

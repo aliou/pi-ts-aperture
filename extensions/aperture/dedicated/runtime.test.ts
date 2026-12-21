@@ -1,4 +1,8 @@
 import type {
+  ApertureModelInfo,
+  ApertureProvider,
+} from "@aliou/ts-aperture-client";
+import type {
   AnyModel,
   Api,
   ClassifierApi,
@@ -12,10 +16,6 @@ import type {
 } from "@earendil-works/pi-ai";
 import { getModelType } from "@earendil-works/pi-ai";
 import { beforeEach, describe, expect, test, vi } from "vitest";
-import type {
-  ApertureModelInfo,
-  ApertureProvider,
-} from "../../../src/api/types";
 import type { ModelsDevCatalog } from "../../../src/model-metadata";
 
 // vi.hoisted gives access to the mock fns inside hoisted vi.mock factories
@@ -39,7 +39,7 @@ vi.mock("../../shared/config/loader", () => ({
 // Mock the ApertureClient so refresh never hits the network. The constructor
 // implementation is re-applied in beforeEach because vitest's mockReset:true
 // wipes implementations between tests.
-vi.mock("../../../src/api/client", () => ({
+vi.mock("@aliou/ts-aperture-client", () => ({
   ApertureClient: mocks.client,
 }));
 
