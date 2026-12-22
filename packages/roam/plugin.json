@@ -1,0 +1,8 @@
+{
+  "$schema": "https://pi.dev/schemas/pi-roam-plugin.schema.json",
+  "name": "aliou.aperture",
+  "version": "0.22.0",
+  "title": "Aperture",
+  "description": "Route models through a Tailscale Aperture gateway using ambient Tailscale authentication.",
+  "icon": "cloud"
+}

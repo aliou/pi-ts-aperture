@@ -1,0 +1,15 @@
+{
+  "extends": "@earendil-works/pi-roam/tsconfig.plugin.json",
+  "compilerOptions": {
+    "jsx": "react-jsx",
+    "noEmit": true,
+    "skipLibCheck": true
+  },
+  "include": ["*.ts", "*.tsx"],
+  "exclude": [
+    "node_modules",
+    "vitest.config.ts",
+    "tsdown.config.ts",
+    "build-core.ts"
+  ]
+}

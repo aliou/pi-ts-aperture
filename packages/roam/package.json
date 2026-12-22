@@ -1,0 +1,60 @@
+{
+  "name": "@aliou/pi-roam-ts-aperture",
+  "version": "0.22.0",
+  "description": "Tailscale Aperture model and MCP gateway for Pi Roam",
+  "type": "module",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/aliou/pi-ts-aperture",
+    "directory": "packages/roam"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "chord": {
+    "plugins": [
+      "."
+    ]
+  },
+  "exports": {
+    "./aperture/contract": "./contract.ts"
+  },
+  "files": [
+    "plugin.json",
+    "*.ts",
+    "*.tsx",
+    "dist",
+    "README.md",
+    "CHANGELOG.md",
+    "provider-logos.LICENSE",
+    "!build-core.ts",
+    "!*.config.ts"
+  ],
+  "scripts": {
+    "build": "tsdown",
+    "check": "tsc -p tsconfig.json && pi-roam plugin check .",
+    "test": "node --import @earendil-works/pi-roam/v1/testing/register --test --test-timeout=300000 test/*.test.ts && vitest run"
+  },
+  "dependencies": {
+    "@earendil-works/pi-schema": ">=1.5.0"
+  },
+  "peerDependencies": {
+    "@earendil-works/elanor-react": ">=0.3.0",
+    "@earendil-works/pi-roam": "^1.11.0",
+    "react": ">=19.0.0",
+    "react-dom": ">=19.0.0"
+  },
+  "devDependencies": {
+    "@earendil-works/elanor-react": "0.3.0",
+    "@earendil-works/pi-ai": "1.11.0",
+    "@earendil-works/pi-roam": "1.11.0",
+    "@testing-library/dom": "10.4.2",
+    "@testing-library/user-event": "14.6.14",
+    "@types/react": "19.2.14",
+    "@types/react-dom": "19.2.3",
+    "jsdom": "31.0.1",
+    "react": "19.3.0",
+    "react-dom": "19.3.0"
+  }
+}

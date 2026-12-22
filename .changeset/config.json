@@ -6,7 +6,8 @@
     [
       "@aliou/ts-aperture-client",
       "@aliou/pi-ts-aperture-provider",
-      "@aliou/pi-ts-aperture"
+      "@aliou/pi-ts-aperture",
+      "@aliou/pi-roam-ts-aperture"
     ]
   ],
   "linked": [],
