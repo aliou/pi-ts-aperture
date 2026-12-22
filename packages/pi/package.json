@@ -1,7 +1,7 @@
 {
   "name": "@aliou/pi-ts-aperture",
   "description": "Route Pi LLM providers through Tailscale Aperture",
-  "version": "0.22.0",
+  "version": "0.23.0",
   "type": "module",
   "license": "MIT",
   "keywords": [
@@ -53,10 +53,10 @@
     "check:schema": "pi-settings-schema -p extensions/shared/config/types.ts -t ApertureConfig -o schema.json --version 0.17.0 --check"
   },
   "dependencies": {
-    "@aliou/pi-ts-aperture-provider": "^0.22.0",
+    "@aliou/pi-ts-aperture-provider": "^0.23.0",
     "@aliou/pi-utils-settings": "^0.24.3",
     "@aliou/pi-utils-ui": "^0.6.1",
-    "@aliou/ts-aperture-client": "^0.22.0",
+    "@aliou/ts-aperture-client": "^0.23.0",
     "@earendil-works/pi-schema": ">=1.5.0"
   },
   "peerDependencies": {

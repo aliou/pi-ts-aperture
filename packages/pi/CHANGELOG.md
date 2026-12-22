@@ -1,5 +1,12 @@
 # @aliou/pi-ts-aperture
 
+## 0.23.0
+
+### Patch Changes
+
+- @aliou/pi-ts-aperture-provider@0.23.0
+  - @aliou/ts-aperture-client@0.23.0
+
 ## 0.22.0
 
 ### Minor Changes
