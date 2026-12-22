@@ -31,10 +31,10 @@ importers:
         specifier: 0.0.0
         version: link:packages/pi-aperture-core
       '@aliou/pi-ts-aperture-provider':
-        specifier: ^0.21.1
+        specifier: ^0.22.0
         version: link:packages/provider
       '@aliou/ts-aperture-client':
-        specifier: ^0.21.1
+        specifier: ^0.22.0
         version: link:packages/ts-aperture-client
       '@biomejs/biome':
         specifier: ^2.6.4
@@ -73,7 +73,7 @@ importers:
   packages/pi:
     dependencies:
       '@aliou/pi-ts-aperture-provider':
-        specifier: ^0.21.1
+        specifier: ^0.22.0
         version: link:../provider
       '@aliou/pi-utils-settings':
         specifier: ^0.23.0
@@ -82,7 +82,7 @@ importers:
         specifier: ^0.6.0
         version: 0.6.0(@earendil-works/pi-coding-agent@1.5.0(@aws-sdk/credential-provider-node@3.972.83)(@smithy/signature-v4@5.7.3)(supports-color@7.2.0)(zod@3.25.76))(@earendil-works/pi-tui@1.5.0)
       '@aliou/ts-aperture-client':
-        specifier: ^0.21.1
+        specifier: ^0.22.0
         version: link:../ts-aperture-client
       '@earendil-works/pi-schema':
         specifier: 1.5.0
@@ -110,7 +110,7 @@ importers:
   packages/pi-aperture-core:
     dependencies:
       '@aliou/ts-aperture-client':
-        specifier: ^0.21.1
+        specifier: ^0.22.0
         version: link:../ts-aperture-client
       '@earendil-works/pi-schema':
         specifier: 1.5.0
@@ -126,7 +126,7 @@ importers:
   packages/provider:
     dependencies:
       '@aliou/ts-aperture-client':
-        specifier: ^0.21.1
+        specifier: ^0.22.0
         version: link:../ts-aperture-client
       '@earendil-works/pi-schema':
         specifier: 1.5.0

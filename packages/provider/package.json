@@ -1,7 +1,7 @@
 {
   "name": "@aliou/pi-ts-aperture-provider",
   "description": "Pi AI provider that routes models through Tailscale Aperture",
-  "version": "0.21.1",
+  "version": "0.22.0",
   "type": "module",
   "license": "MIT",
   "repository": {
@@ -35,7 +35,7 @@
     "build": "tsdown"
   },
   "dependencies": {
-    "@aliou/ts-aperture-client": "^0.21.1",
+    "@aliou/ts-aperture-client": "^0.22.0",
     "@earendil-works/pi-schema": ">=1.5.0"
   },
   "peerDependencies": {
