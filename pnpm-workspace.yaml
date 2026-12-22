@@ -4,11 +4,19 @@ packages:
 linkWorkspacePackages: true
 
 overrides:
-  "@earendil-works/pi-agent-core": 1.5.0
-  "@earendil-works/pi-ai": 1.5.0
-  "@earendil-works/pi-coding-agent": 1.5.0
-  "@earendil-works/pi-schema": 1.5.0
-  "@earendil-works/pi-tui": 1.5.0
+  "@earendil-works/chord": "1.11.0"
+  "@earendil-works/pi-agent-core": "1.11.0"
+  "@earendil-works/pi-ai": "1.11.0"
+  "@earendil-works/pi-codemode": "1.11.0"
+  "@earendil-works/pi-coding-agent": "1.11.0"
+  "@earendil-works/pi-durable": "1.11.0"
+  "@earendil-works/pi-env": "1.11.0"
+  "@earendil-works/pi-mcp": "1.11.0"
+  "@earendil-works/pi-roam": "1.11.0"
+  "@earendil-works/pi-schema": "1.11.0"
+  "@earendil-works/pi-telemetry": "1.11.0"
+  "@earendil-works/pi-tui": "1.11.0"
+  "@aliou/pi-utils-ui": "0.6.1"
   "@changesets/git": "4.0.0"
 
 allowBuilds:
@@ -17,13 +25,15 @@ allowBuilds:
   protobufjs: false
 
 minimumReleaseAgeExclude:
-  - '@earendil-works/pi-agent-core@1.5.0'
-  - '@earendil-works/pi-ai@1.5.0'
-  - '@earendil-works/pi-codemode@1.5.0'
-  - '@earendil-works/pi-coding-agent@1.5.0'
-  - '@earendil-works/pi-mcp@1.5.0'
-  - '@earendil-works/pi-schema@1.5.0'
-  - '@earendil-works/pi-telemetry@1.5.0'
-  - '@earendil-works/pi-tui@1.5.0'
-  - '@aliou/biome-plugins@0.17.0 || 0.18.0 || 0.18.1'
-  - '@aliou/pi-utils-ui@0.6.0'
+  - '@earendil-works/chord@1.11.0'
+  - '@earendil-works/pi-agent-core@1.11.0'
+  - '@earendil-works/pi-ai@1.11.0'
+  - '@earendil-works/pi-codemode@1.11.0'
+  - '@earendil-works/pi-coding-agent@1.11.0'
+  - '@earendil-works/pi-durable@1.11.0'
+  - '@earendil-works/pi-env@1.11.0'
+  - '@earendil-works/pi-mcp@1.11.0'
+  - '@earendil-works/pi-roam@1.11.0'
+  - '@earendil-works/pi-schema@1.11.0'
+  - '@earendil-works/pi-telemetry@1.11.0'
+  - '@earendil-works/pi-tui@1.11.0'

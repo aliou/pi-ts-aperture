@@ -120,7 +120,7 @@ export class AsyncEditor implements Component {
       });
   }
 
-  render(width: number): string[] {
+  render(width: number): readonly string[] {
     if (this.editor) return this.editor.render(width);
     if (this.error) {
       return new EmptyState({
