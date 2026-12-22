@@ -4,7 +4,10 @@ import {
   buildStream as buildStreamWith,
 } from "@aliou/pi-ts-aperture-core/api-routing";
 import type { Api } from "@earendil-works/pi-ai";
-import { getApiProvider } from "@earendil-works/pi-ai/compat";
+import {
+  createAssistantMessageEventStream,
+  getApiProvider,
+} from "@earendil-works/pi-ai/compat";
 
 /**
  * Compat-fed upstream resolver: dispatches to the API implementation the
@@ -16,10 +19,13 @@ export const compatUpstreams: ApiUpstreams = (api: Api) => getApiProvider(api);
 
 /** Stream by dispatching to the upstream Pi API the model routes through. */
 export function buildStreamSimple() {
-  return buildStreamSimpleWith(compatUpstreams);
+  return buildStreamSimpleWith(
+    compatUpstreams,
+    createAssistantMessageEventStream,
+  );
 }
 
 /** Full-stream counterpart of buildStreamSimple. */
 export function buildStream() {
-  return buildStreamWith(compatUpstreams);
+  return buildStreamWith(compatUpstreams, createAssistantMessageEventStream);
 }

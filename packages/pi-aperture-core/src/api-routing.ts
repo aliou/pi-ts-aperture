@@ -1,6 +1,7 @@
 import type {
   Api,
   AssistantMessageEventStream,
+  createAssistantMessageEventStream,
   Model,
   ProviderStreams,
   SimpleStreamOptions,
@@ -36,7 +37,10 @@ function requestModel(model: Model<Api>): Model<Api> {
 }
 
 /** Stream by dispatching to the upstream Pi API the model routes through. */
-export function buildStreamSimple(upstreams: ApiUpstreams) {
+export function buildStreamSimple(
+  upstreams: ApiUpstreams,
+  createStream: typeof createAssistantMessageEventStream,
+) {
   return (
     model: Model<Api>,
     context: TranscriptContext,
@@ -52,12 +56,15 @@ export function buildStreamSimple(upstreams: ApiUpstreams) {
       withRequestModelId(context, model, req),
       options,
     );
-    return withModelId(stream, model.id);
+    return withModelId(stream, model.id, createStream);
   };
 }
 
 /** Full-stream counterpart of buildStreamSimple. */
-export function buildStream(upstreams: ApiUpstreams) {
+export function buildStream(
+  upstreams: ApiUpstreams,
+  createStream: typeof createAssistantMessageEventStream,
+) {
   return (
     model: Model<Api>,
     context: TranscriptContext,
@@ -73,6 +80,6 @@ export function buildStream(upstreams: ApiUpstreams) {
       withRequestModelId(context, model, req),
       options,
     );
-    return withModelId(stream, model.id);
+    return withModelId(stream, model.id, createStream);
   };
 }

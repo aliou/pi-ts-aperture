@@ -1,7 +1,7 @@
 import type { ApiUpstreams } from "@aliou/pi-ts-aperture-core/api-routing";
 import {
   APERTURE_OPENAI_DECISIONS_API,
-  classify as classifyOpenAIDecisions,
+  createClassifier as createOpenAIDecisionsClassifier,
 } from "@aliou/pi-ts-aperture-core/openai-decisions";
 import type { DedicatedProviderSelection } from "@aliou/pi-ts-aperture-core/provider/catalog";
 import { refreshDedicatedCatalog } from "@aliou/pi-ts-aperture-core/provider/catalog";
@@ -11,7 +11,7 @@ import {
 } from "@aliou/pi-ts-aperture-core/provider/dedicated";
 import {
   APERTURE_SYSTEM_ONE_API,
-  classify as classifySystemOne,
+  createClassifier as createSystemOneClassifier,
 } from "@aliou/pi-ts-aperture-core/system-one";
 import { providerBaseUrl, toGatewayUrl } from "@aliou/pi-ts-aperture-core/url";
 import type {
@@ -19,6 +19,12 @@ import type {
   Api,
   Provider,
   ProviderStreams,
+} from "@earendil-works/pi-ai";
+import {
+  calculateCost,
+  createAssistantMessageEventStream,
+  getModelType,
+  isModelType,
 } from "@earendil-works/pi-ai";
 import { anthropicMessagesApi } from "@earendil-works/pi-ai/api/anthropic-messages.lazy";
 import { bedrockConverseStreamApi } from "@earendil-works/pi-ai/api/bedrock-converse-stream.lazy";
@@ -73,8 +79,12 @@ const lazyUpstreams: ApiUpstreams = (api: Api): ProviderStreams | undefined => {
 };
 
 const classifierApis: ClassifierApis = {
-  [APERTURE_SYSTEM_ONE_API]: { classify: classifySystemOne },
-  [APERTURE_OPENAI_DECISIONS_API]: { classify: classifyOpenAIDecisions },
+  [APERTURE_SYSTEM_ONE_API]: {
+    classify: createSystemOneClassifier(calculateCost),
+  },
+  [APERTURE_OPENAI_DECISIONS_API]: {
+    classify: createOpenAIDecisionsClassifier(calculateCost),
+  },
 };
 
 /**
@@ -108,9 +118,11 @@ export default function createApertureProvider(
         providers: options.providers ?? [],
         getRegistryModels: options.registryModels ?? (() => []),
         classifierApis,
+        getModelType,
       }),
     upstreams,
     classifierApis,
+    { createAssistantMessageEventStream, isModelType },
     provenanceHeaders,
   );
 }

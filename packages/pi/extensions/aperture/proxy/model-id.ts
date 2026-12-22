@@ -1,10 +1,16 @@
 import { embedsModelIdInPath } from "@aliou/pi-ts-aperture-core/base-url-routing";
+import { withModelId as withModelIdFrom } from "@aliou/pi-ts-aperture-core/model-id";
+import { createAssistantMessageEventStream } from "@earendil-works/pi-ai/compat";
 import type { AnyModel } from "../../shared/types";
 
-export {
-  withModelId,
-  withRequestModelId,
-} from "@aliou/pi-ts-aperture-core/model-id";
+export { withRequestModelId } from "@aliou/pi-ts-aperture-core/model-id";
+
+export function withModelId(
+  stream: Parameters<typeof withModelIdFrom>[0],
+  id: string,
+) {
+  return withModelIdFrom(stream, id, createAssistantMessageEventStream);
+}
 
 export function qualifyModelId<T extends AnyModel>(
   providerName: string,

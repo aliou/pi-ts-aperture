@@ -1,6 +1,6 @@
 import {
   APERTURE_OPENAI_DECISIONS_API,
-  classify as classifyOpenAIDecisions,
+  createClassifier as createOpenAIDecisionsClassifier,
 } from "@aliou/pi-ts-aperture-core/openai-decisions";
 import { refreshDedicatedCatalog } from "@aliou/pi-ts-aperture-core/provider/catalog";
 import {
@@ -11,13 +11,19 @@ import {
 } from "@aliou/pi-ts-aperture-core/provider/dedicated";
 import {
   APERTURE_SYSTEM_ONE_API,
-  classify as classifySystemOne,
+  createClassifier as createSystemOneClassifier,
 } from "@aliou/pi-ts-aperture-core/system-one";
 import {
   resolveGatewayUrl,
   resolveProviderBaseUrl,
 } from "@aliou/pi-ts-aperture-core/url";
 import type { AnyModel } from "@earendil-works/pi-ai";
+import {
+  calculateCost,
+  createAssistantMessageEventStream,
+  getModelType,
+  isModelType,
+} from "@earendil-works/pi-ai/compat";
 import type { ExtensionAPI } from "@earendil-works/pi-coding-agent";
 import { compatUpstreams } from "../../shared/api-routing";
 import { configLoader } from "../../shared/config/loader";
@@ -32,8 +38,12 @@ import { configLoader } from "../../shared/config/loader";
 export type GetRegistryModels = () => AnyModel[];
 
 const classifierApis: ClassifierApis = {
-  [APERTURE_SYSTEM_ONE_API]: { classify: classifySystemOne },
-  [APERTURE_OPENAI_DECISIONS_API]: { classify: classifyOpenAIDecisions },
+  [APERTURE_SYSTEM_ONE_API]: {
+    classify: createSystemOneClassifier(calculateCost),
+  },
+  [APERTURE_OPENAI_DECISIONS_API]: {
+    classify: createOpenAIDecisionsClassifier(calculateCost),
+  },
 };
 
 function dedicatedCatalogRefresh(
@@ -53,6 +63,7 @@ function dedicatedCatalogRefresh(
       providers: config.dedicated.providers,
       getRegistryModels: getModels,
       classifierApis,
+      getModelType,
       notify,
     });
   };
@@ -85,6 +96,7 @@ export function registerDedicatedProvider(
       dedicatedCatalogRefresh(getModels, notify),
       compatUpstreams,
       classifierApis,
+      { createAssistantMessageEventStream, isModelType },
     ),
   );
 }
