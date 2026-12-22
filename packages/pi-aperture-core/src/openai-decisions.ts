@@ -7,8 +7,8 @@ import type {
   ClassifierOptions,
   ClassifierQuestion,
   ClassifierResult,
+  calculateCost,
 } from "@earendil-works/pi-ai";
-import { calculateCost } from "@earendil-works/pi-ai";
 import type { ValidationError } from "@earendil-works/pi-schema";
 import {
   arr,
@@ -157,7 +157,10 @@ function wireInput(context: ClassifierContext) {
   ];
 }
 
+type CostCalculator = typeof calculateCost;
+
 function mapUsage(
+  calculateCost: CostCalculator,
   model: ClassifierModel<ClassifierApi>,
   value: DecisionsResponse["usage"],
 ): ClassifierResult["usage"] {
@@ -176,11 +179,14 @@ function mapUsage(
 }
 
 function billedUsageOnInvalidResponse(
+  calculateCost: CostCalculator,
   model: ClassifierModel<ClassifierApi>,
   body: unknown,
 ) {
   const usage = (body as { usage?: unknown } | null)?.usage;
-  return usageValidator.check(usage) ? mapUsage(model, usage) : undefined;
+  return usageValidator.check(usage)
+    ? mapUsage(calculateCost, model, usage)
+    : undefined;
 }
 
 function mapAnswer(
@@ -293,43 +299,49 @@ async function request(
   return body;
 }
 
-export const classify: ClassifierFunction = async (
-  model,
-  context,
-  options = {},
-) => {
-  const result: ClassifierResult = {
-    api: model.api,
-    provider: model.provider,
-    model: model.id,
-    answers: {},
-    stopReason: "stop",
-    timestamp: Date.now(),
-  };
-  try {
-    const body = await request(model, context, options);
-    result.usage = mapUsage(model, body.usage);
-    const byName = new Map(body.answers.map((answer) => [answer.name, answer]));
-    result.answers = Object.fromEntries(
-      Object.keys(context.questions).map((id) => {
-        const answer = byName.get(id);
-        if (!answer) {
-          throw new Error(
-            `OpenAI Decisions API did not return an answer for ${id}`,
-          );
-        }
-        return [id, mapAnswer(id, answer)];
-      }),
-    );
-  } catch (error) {
-    result.stopReason = options.signal?.aborted ? "aborted" : "error";
-    if (error instanceof InvalidDecisionsResponseError) {
-      result.usage = billedUsageOnInvalidResponse(model, error.body);
-      result.errorMessage = error.message;
-      return result;
+export function createClassifier(
+  calculateCost: CostCalculator,
+): ClassifierFunction {
+  return async (model, context, options = {}) => {
+    const result: ClassifierResult = {
+      api: model.api,
+      provider: model.provider,
+      model: model.id,
+      answers: {},
+      stopReason: "stop",
+      timestamp: Date.now(),
+    };
+    try {
+      const body = await request(model, context, options);
+      result.usage = mapUsage(calculateCost, model, body.usage);
+      const byName = new Map(
+        body.answers.map((answer) => [answer.name, answer]),
+      );
+      result.answers = Object.fromEntries(
+        Object.keys(context.questions).map((id) => {
+          const answer = byName.get(id);
+          if (!answer) {
+            throw new Error(
+              `OpenAI Decisions API did not return an answer for ${id}`,
+            );
+          }
+          return [id, mapAnswer(id, answer)];
+        }),
+      );
+    } catch (error) {
+      result.stopReason = options.signal?.aborted ? "aborted" : "error";
+      if (error instanceof InvalidDecisionsResponseError) {
+        result.usage = billedUsageOnInvalidResponse(
+          calculateCost,
+          model,
+          error.body,
+        );
+        result.errorMessage = error.message;
+        return result;
+      }
+      result.errorMessage =
+        error instanceof Error ? error.message : String(error);
     }
-    result.errorMessage =
-      error instanceof Error ? error.message : String(error);
-  }
-  return result;
-};
+    return result;
+  };
+}

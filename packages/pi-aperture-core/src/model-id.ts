@@ -1,11 +1,11 @@
-import {
-  type Api,
-  type AssistantMessage,
-  type AssistantMessageEvent,
-  type AssistantMessageEventStream,
+import type {
+  Api,
+  AssistantMessage,
+  AssistantMessageEvent,
+  AssistantMessageEventStream,
   createAssistantMessageEventStream,
-  type Model,
-  type TranscriptContext,
+  Model,
+  TranscriptContext,
 } from "@earendil-works/pi-ai";
 
 /**
@@ -65,8 +65,9 @@ async function pipeWithModelId(
 export function withModelId(
   source: AssistantMessageEventStream,
   modelId: string,
+  createStream: typeof createAssistantMessageEventStream,
 ): AssistantMessageEventStream {
-  const target = createAssistantMessageEventStream();
+  const target = createStream();
   void pipeWithModelId(source, target, modelId);
   return target;
 }

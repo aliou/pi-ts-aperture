@@ -3,8 +3,14 @@ import type {
   ClassifierContext,
   ClassifierModel,
 } from "@earendil-works/pi-ai";
+import { calculateCost } from "@earendil-works/pi-ai";
 import { describe, expect, test, vi } from "vitest";
-import { APERTURE_OPENAI_DECISIONS_API, classify } from "./openai-decisions";
+import {
+  APERTURE_OPENAI_DECISIONS_API,
+  createClassifier,
+} from "./openai-decisions";
+
+const classify = createClassifier(calculateCost);
 
 const model = {
   id: "acme/jev",

@@ -1,13 +1,14 @@
 import type {
   AnyModel,
   Api,
+  createAssistantMessageEventStream,
+  isModelType,
   Model,
   Provider,
   ProviderClassifier,
   ProviderHeaders,
   RefreshModelsContext,
 } from "@earendil-works/pi-ai";
-import { isModelType } from "@earendil-works/pi-ai";
 import {
   type ApiUpstreams,
   buildStream,
@@ -42,6 +43,10 @@ export function createDedicatedProvider(
   refresh: RefreshDedicatedCatalog,
   upstreams: ApiUpstreams,
   classifierApis: ClassifierApis,
+  runtime: {
+    createAssistantMessageEventStream: typeof createAssistantMessageEventStream;
+    isModelType: typeof isModelType;
+  },
   headers?: ProviderHeaders,
 ): Provider {
   let liveModels: AnyModel[] = [];
@@ -65,7 +70,8 @@ export function createDedicatedProvider(
     },
     getModels: () =>
       liveModels.filter(
-        (model): model is Model<Api> => !isModelType(model, "classifier"),
+        (model): model is Model<Api> =>
+          !runtime.isModelType(model, "classifier"),
       ),
     getAllModels: () => liveModels,
     classify: (model, context, options) => {
@@ -86,7 +92,10 @@ export function createDedicatedProvider(
         },
       });
     },
-    stream: buildStream(upstreams),
-    streamSimple: buildStreamSimple(upstreams),
+    stream: buildStream(upstreams, runtime.createAssistantMessageEventStream),
+    streamSimple: buildStreamSimple(
+      upstreams,
+      runtime.createAssistantMessageEventStream,
+    ),
   };
 }

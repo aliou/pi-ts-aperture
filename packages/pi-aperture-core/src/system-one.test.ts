@@ -3,8 +3,11 @@ import type {
   ClassifierContext,
   ClassifierModel,
 } from "@earendil-works/pi-ai";
+import { calculateCost } from "@earendil-works/pi-ai";
 import { describe, expect, test, vi } from "vitest";
-import { APERTURE_SYSTEM_ONE_API, classify } from "./system-one";
+import { APERTURE_SYSTEM_ONE_API, createClassifier } from "./system-one";
+
+const classify = createClassifier(calculateCost);
 
 const model = {
   id: "acme/jev",
