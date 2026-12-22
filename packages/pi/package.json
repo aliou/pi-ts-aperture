@@ -54,8 +54,8 @@
   },
   "dependencies": {
     "@aliou/pi-ts-aperture-provider": "^0.22.0",
-    "@aliou/pi-utils-settings": "^0.23.0",
-    "@aliou/pi-utils-ui": "^0.6.0",
+    "@aliou/pi-utils-settings": "^0.24.3",
+    "@aliou/pi-utils-ui": "^0.6.1",
     "@aliou/ts-aperture-client": "^0.22.0",
     "@earendil-works/pi-schema": ">=1.5.0"
   },
@@ -77,9 +77,9 @@
   },
   "devDependencies": {
     "@aliou/pi-ts-aperture-core": "0.0.0",
-    "@earendil-works/pi-ai": "1.5.0",
-    "@earendil-works/pi-coding-agent": "1.5.0",
-    "@earendil-works/pi-tui": "1.5.0",
+    "@earendil-works/pi-ai": "1.11.0",
+    "@earendil-works/pi-coding-agent": "1.11.0",
+    "@earendil-works/pi-tui": "1.11.0",
     "ts-json-schema-generator": "^2.9.0",
     "typebox": "^1.3.27"
   }
