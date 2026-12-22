@@ -81,7 +81,7 @@ jobs:
         uses: changesets/action@v2
         with:
           github-token: ${{ secrets.GITHUB_TOKEN }}
-          version-script: pnpm changeset version
+          version-script: pnpm run version
           pr-title: ${{ steps.release-info.outputs.title }}
           commit-message: ${{ steps.release-info.outputs.commit }}
 

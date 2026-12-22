@@ -31,7 +31,7 @@
     "check:lockfile": "pnpm install --frozen-lockfile --ignore-scripts",
     "prepare": "[ -d .git ] && husky || true",
     "changeset": "changeset",
-    "version": "changeset version",
+    "version": "changeset version && pnpm install --lockfile-only",
     "test": "vitest run",
     "test:watch": "vitest",
     "gen:schema": "pnpm --filter @aliou/pi-ts-aperture gen:schema",
