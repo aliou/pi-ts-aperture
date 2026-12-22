@@ -34,7 +34,7 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v7
         with:
-          node-version: "24"
+          node-version: "26.15.1"
           registry-url: "https://registry.npmjs.org"
           scope: "@aliou"
           cache: "pnpm"
@@ -110,7 +110,11 @@ jobs:
 
       - name: Build packages
         if: steps.check-publish.outputs.needs_staging == 'true'
-        run: pnpm build
+        run: |
+          node scripts/sync-roam-version.mjs --check
+          pnpm build
+          pnpm --filter @aliou/pi-roam-ts-aperture check
+          pnpm --filter @aliou/pi-roam-ts-aperture test
 
       - name: Stage packages
         if: steps.check-publish.outputs.needs_staging == 'true'

@@ -23,6 +23,11 @@
     "video": "https://assets.aliou.me/github/aliou/pi-ts-aperture/demo.mp4",
     "image": "https://assets.aliou.me/github/aliou/pi-ts-aperture/banner.png"
   },
+  "chord": {
+    "plugins": [
+      "packages/roam"
+    ]
+  },
   "scripts": {
     "build": "pnpm -r build",
     "typecheck": "tsc --noEmit",
@@ -31,8 +36,9 @@
     "check:lockfile": "pnpm install --frozen-lockfile --ignore-scripts",
     "prepare": "[ -d .git ] && husky || true",
     "changeset": "changeset",
-    "version": "changeset version && pnpm install --lockfile-only",
+    "version": "changeset version && pnpm install --lockfile-only && node scripts/sync-roam-version.mjs",
     "test": "vitest run",
+    "test:roam": "pnpm --filter @aliou/pi-roam-ts-aperture build && pnpm --filter @aliou/pi-roam-ts-aperture test",
     "test:watch": "vitest",
     "gen:schema": "pnpm --filter @aliou/pi-ts-aperture gen:schema",
     "check:schema": "pnpm --filter @aliou/pi-ts-aperture check:schema"

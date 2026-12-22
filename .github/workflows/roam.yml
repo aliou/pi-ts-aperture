@@ -1,0 +1,32 @@
+name: Roam tests
+
+on:
+  push:
+    branches: [main]
+    paths: &paths
+      - 'packages/roam/**'
+      - 'packages/pi-aperture-core/**'
+      - 'packages/ts-aperture-client/**'
+      - 'package.json'
+      - 'pnpm-lock.yaml'
+      - 'pnpm-workspace.yaml'
+      - 'scripts/sync-roam-version.mjs'
+      - '.github/workflows/roam.yml'
+  pull_request:
+    paths: *paths
+  workflow_dispatch:
+
+jobs:
+  roam:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '26.15.1'
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: node scripts/sync-roam-version.mjs --check
+      - run: pnpm test:roam
+      - run: pnpm --filter @aliou/pi-roam-ts-aperture check
