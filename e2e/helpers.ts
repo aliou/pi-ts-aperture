@@ -8,14 +8,14 @@ export const DEDICATED_MODELS: Readonly<Record<string, string>> = {
   neuralwatt: "nw-small",
   gemini: "gemini-3.1-flash-lite",
   "openai-api": "gpt-6-luna",
-  openrouter: "anthropic/claude-sonnet-5.5",
+  openrouter: "anthropic/claude-sonnet-5.6",
 };
 
 export const DEDICATED_CLASSIFIER_MODELS: Readonly<
   Record<string, { id: string; api: string; replacesChat: boolean }>
 > = {
-  "neuralwatt/mammoth-1": {
-    id: "neuralwatt/mammoth-1",
+  "neuralwatt/nw-decision": {
+    id: "neuralwatt/nw-decision",
     api: "typesafe-system-one",
     replacesChat: true,
   },
