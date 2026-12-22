@@ -34,7 +34,7 @@ export const DEDICATED_CLASSIFIER_MODELS: Readonly<
 // Proxy mode wraps local Pi providers by id; only these have one.
 export const PROXY_MODELS: Readonly<Record<string, string>> = {
   synthetic: "syn:small:text",
-  neuralwatt: "qwen3.6-35b",
+  neuralwatt: "qwen4-35b",
 };
 
 export async function isAccessible(target: string): Promise<boolean> {

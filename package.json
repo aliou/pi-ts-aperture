@@ -39,7 +39,7 @@
   },
   "devDependencies": {
     "@aliou/biome-plugins": "^0.18.1",
-    "@aliou/pi-neuralwatt": "^0.15.1",
+    "@aliou/pi-neuralwatt": "^0.22.4",
     "@aliou/pi-synthetic": "^0.26.1",
     "@aliou/pi-ts-aperture-core": "0.0.0",
     "@aliou/pi-ts-aperture-provider": "^0.21.1",

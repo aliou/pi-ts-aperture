@@ -26,11 +26,8 @@ writeFileSync(
 const { registerSyntheticProvider } = await import(
   "@aliou/pi-synthetic/extensions/provider/index.ts"
 );
-const { createNeuralwattProvider } = await import(
-  "@aliou/pi-neuralwatt/extensions/provider/provider.ts"
-);
-const { buildNeuralwattProviderModels } = await import(
-  "@aliou/pi-neuralwatt/extensions/provider/models/catalog.ts"
+const { default: createNeuralwattProvider } = await import(
+  "@aliou/pi-neuralwatt/provider"
 );
 const { ApertureRuntime } = await import(
   "../packages/pi/extensions/aperture/proxy/runtime"
@@ -43,11 +40,7 @@ const locals: Provider[] = [];
 registerSyntheticProvider({
   registerProvider: (p: Provider) => locals.push(p),
 } as never);
-locals.push(
-  createNeuralwattProvider(buildNeuralwattProviderModels(), async () => {
-    throw new Error("model refresh is not exercised in e2e");
-  }),
-);
+locals.push(createNeuralwattProvider());
 
 const accessible = await isAccessible(GATEWAY);
 
