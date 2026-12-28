@@ -41,6 +41,8 @@ export const messages = aperturePlugin.messages({
     toggleProvider: (name: string) => `Enable ${name}`,
     api: "API",
     automaticApi: (api: string) => `Automatic (${api})`,
+    apiIgnored: (api: string) =>
+      `${api} is not served by the gateway for this provider; the automatic choice is used.`,
     catalogFailed: "The Aperture model catalog could not be refreshed.",
     noSignIn:
       "Aperture uses ambient Tailscale authentication; there is nothing to sign in to.",
