@@ -89,7 +89,16 @@ const Providers = aperturePlugin.thingValue(ApertureProviderKind, "providers", {
 const CatalogProviders = aperturePlugin.thingValue(
   ApertureProviderKind,
   "catalog-providers",
-  { version: 1, schema: arr(ApertureCatalogProvider), empty: [] },
+  {
+    version: 2,
+    schema: arr(ApertureCatalogProvider),
+    empty: [],
+    migrate: (old) =>
+      (old as Static<typeof ApertureCatalogProvider>[]).map((provider) => ({
+        ...provider,
+        compatibility: {},
+      })),
+  },
 );
 const Models = aperturePlugin.thingValue(ApertureProviderKind, "catalog", {
   version: 1,
@@ -270,6 +279,7 @@ export default defineFacet((host, self) => {
       id: provider.id,
       name: provider.name,
       description: provider.description,
+      compatibility: provider.compatibility,
       models: provider.models.flatMap((modelId) => {
         const id = `${provider.id}/${modelId}`;
         const model =

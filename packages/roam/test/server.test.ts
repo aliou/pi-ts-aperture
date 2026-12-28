@@ -170,6 +170,9 @@ test("filters models and providers through configuration methods", async () => {
     assert.partialDeepStrictEqual(ref.catalogProviders.value[0]?.models, [
       { id: "anthropic/claude-test" },
     ]);
+    assert.deepEqual(ref.catalogProviders.value[0]?.compatibility, {
+      anthropic_messages: true,
+    });
     assert.deepEqual(ref.routes.value, []);
     assert.equal(ref.routes.value.length, 0);
     await ref.setModelEnabled!(

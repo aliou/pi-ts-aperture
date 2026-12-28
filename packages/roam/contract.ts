@@ -49,11 +49,24 @@ const CatalogModel = obj({
   kind: oneOf("chat", "classifier"),
 });
 
+export const ApertureProviderCompatibility = obj({
+  openai_chat: opt(bool()),
+  openai_responses: opt(bool()),
+  anthropic_messages: opt(bool()),
+  gemini_generate_content: opt(bool()),
+  google_generate_content: opt(bool()),
+  google_raw_predict: opt(bool()),
+  bedrock_model_invoke: opt(bool()),
+  bedrock_converse: opt(bool()),
+  experimental_gemini_cli_vertex_compat: opt(bool()),
+});
+
 export const ApertureCatalogProvider = obj({
   id: str(),
   name: str(),
   description: str(),
   models: arr(CatalogModel),
+  compatibility: ApertureProviderCompatibility,
 });
 
 export const ApertureAttribution = obj({
