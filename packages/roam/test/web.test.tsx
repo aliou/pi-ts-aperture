@@ -181,6 +181,9 @@ test("offers only the APIs the gateway reports compatible", async () => {
     />,
   );
   await page.screen.findByText("Automatic (anthropic-messages)");
+  await page.screen.findByText(
+    "openai-completions is not served by the gateway for this provider; the automatic choice is used.",
+  );
 });
 
 test("enables MCP through the provider configuration", async () => {

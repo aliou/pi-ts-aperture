@@ -4,6 +4,7 @@ import {
   ErrorLine,
   PickRow,
   RowList,
+  RowNote,
   SheetFrame,
   SwitchRow,
   useAction,
@@ -105,6 +106,10 @@ export function ProviderSettings({
                 : "auto"
             }
           />
+          {selection?.api !== undefined &&
+          !selectableApis.includes(selection.api) ? (
+            <RowNote>{t("apiIgnored", selection.api)}</RowNote>
+          ) : null}
           <ValueRow
             label={t("models")}
             onChoose={() => sheet.open("models")}
