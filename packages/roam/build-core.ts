@@ -1,5 +1,9 @@
 export type { ApiUpstreams } from "@aliou/pi-ts-aperture-core/api-routing";
 export {
+  getApiForCompatibility,
+  getSelectableApis,
+} from "@aliou/pi-ts-aperture-core/api-selection";
+export {
   APERTURE_OPENAI_DECISIONS_API,
   createClassifier as createOpenAIDecisionsClassifier,
 } from "@aliou/pi-ts-aperture-core/openai-decisions";

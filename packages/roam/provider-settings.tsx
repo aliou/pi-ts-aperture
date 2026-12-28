@@ -13,11 +13,10 @@ import {
 } from "@earendil-works/pi-roam/v1/web";
 import { useState } from "react";
 import { APERTURE_APIS, type ApertureCatalogProvider } from "./contract.ts";
+import { getApiForCompatibility, getSelectableApis } from "./dist/core.js";
 import { messages } from "./messages.ts";
 import { providerIcon } from "./provider-icons.tsx";
 import type { ApertureConfigure, ApertureHeld } from "./settings-types.ts";
-
-const API_OPTIONS = ["auto", ...APERTURE_APIS] as const;
 
 export function ProviderSettings({
   held,
@@ -37,6 +36,15 @@ export function ProviderSettings({
   const sheet = useSheet();
   const enabled = selection?.enabled ?? true;
   const editable = action.pending ? undefined : configure;
+  const selectableApis = getSelectableApis(provider.compatibility).filter(
+    (api): api is (typeof APERTURE_APIS)[number] =>
+      (APERTURE_APIS as readonly string[]).includes(api),
+  );
+  const resolvedApi = getApiForCompatibility(provider.compatibility);
+  const apiOptions = [
+    { value: "auto" as const, label: t("automaticApi", resolvedApi) },
+    ...selectableApis.map((api) => ({ value: api, label: api })),
+  ];
   const shown = provider.models.filter((model) =>
     `${model.name} ${model.id}`.toLowerCase().includes(query.toLowerCase()),
   );
@@ -89,11 +97,13 @@ export function ProviderSettings({
                       ),
                     )
             }
-            options={API_OPTIONS.map((api) => ({
-              value: api,
-              label: api === "auto" ? t("automaticApi") : api,
-            }))}
-            value={selection?.api ?? "auto"}
+            options={apiOptions}
+            value={
+              selection?.api !== undefined &&
+              selectableApis.includes(selection.api)
+                ? selection.api
+                : "auto"
+            }
           />
           <ValueRow
             label={t("models")}

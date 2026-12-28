@@ -46,6 +46,7 @@ beforeEach(async () => {
                 id: "anthropic",
                 name: "Anthropic",
                 description: "Anthropic models",
+                compatibility: { anthropic_messages: true },
                 models: [
                   {
                     id: model.model,
@@ -114,6 +115,7 @@ test("keeps expansion separate from enablement and lets a disabled provider's mo
           id: "anthropic",
           name: "Anthropic",
           description: "",
+          compatibility: { anthropic_messages: true },
           models: [
             {
               id: model.model,
@@ -143,6 +145,42 @@ test("keeps expansion separate from enablement and lets a disabled provider's mo
     { provider: "anthropic", model: model.model, enabled: false },
     expect.any(Object),
   );
+});
+
+test("offers only the APIs the gateway reports compatible", async () => {
+  function ApiFixture({
+    compatibility,
+    api,
+  }: {
+    readonly compatibility: Record<string, boolean>;
+    readonly api?: string;
+  }) {
+    return (
+      <ProviderSettings
+        held={{} as ApertureHeld}
+        configure={undefined}
+        selection={{ id: "anthropic", enabled: true, api: api as never }}
+        provider={{
+          id: "anthropic",
+          name: "Anthropic",
+          description: "",
+          compatibility: compatibility as never,
+          models: [],
+        }}
+      />
+    );
+  }
+  page.render(<ApiFixture compatibility={{ anthropic_messages: true }} />);
+  await page.user.click(await page.screen.findByText("Anthropic"));
+  await page.screen.findByText("Automatic (anthropic-messages)");
+  expect(page.screen.queryByText("openai-completions")).toBeNull();
+  page.render(
+    <ApiFixture
+      compatibility={{ anthropic_messages: true }}
+      api="openai-completions"
+    />,
+  );
+  await page.screen.findByText("Automatic (anthropic-messages)");
 });
 
 test("enables MCP through the provider configuration", async () => {
