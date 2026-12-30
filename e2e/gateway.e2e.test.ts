@@ -6,7 +6,12 @@ import {
 } from "@aliou/ts-aperture-client";
 import { Value } from "typebox/value";
 import { describe, expect, test } from "vitest";
-import { GATEWAY, isAccessible } from "./helpers";
+import {
+  ALIAS_MODELS,
+  DEDICATED_MODELS,
+  GATEWAY,
+  isAccessible,
+} from "./helpers";
 
 const accessible = await isAccessible(GATEWAY);
 
@@ -81,7 +86,7 @@ describe.skipIf(!accessible)("Aperture gateway e2e", () => {
     }
   });
 
-  test("chat completions accepts provider-qualified ids with the extension's headers", async () => {
+  test("chat completions accepts gateway model aliases in the body", async () => {
     const res = await fetch(`${GATEWAY}/v1/chat/completions`, {
       method: "POST",
       headers: {
@@ -91,7 +96,7 @@ describe.skipIf(!accessible)("Aperture gateway e2e", () => {
         "x-session-id": "pi-aperture-e2e",
       },
       body: JSON.stringify({
-        model: "neuralwatt/nw-small",
+        model: ALIAS_MODELS.chat,
         messages: [{ role: "user", content: "Reply with exactly: OK" }],
         max_tokens: 256,
       }),
@@ -101,9 +106,11 @@ describe.skipIf(!accessible)("Aperture gateway e2e", () => {
     expect(res.status).toBe(200);
     const bodyRaw = await res.json();
     const body = bodyRaw as {
+      model?: string;
       choices?: { message?: { content?: unknown } }[];
       usage?: unknown;
     };
+    expect(body.model).toBe(DEDICATED_MODELS.neuralwatt);
     expect(body.choices?.length ?? 0).toBeGreaterThan(0);
     expect(body.usage).toBeDefined();
   });
@@ -113,7 +120,7 @@ describe.skipIf(!accessible)("Aperture gateway e2e", () => {
       method: "POST",
       headers: { "content-type": "application/json" },
       body: JSON.stringify({
-        model: "synthetic/syn:small:text",
+        model: ALIAS_MODELS.chat,
         messages: [{ role: "user", content: "Reply with exactly: OK" }],
         max_tokens: 256,
         stream: true,

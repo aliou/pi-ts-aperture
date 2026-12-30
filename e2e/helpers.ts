@@ -11,14 +11,15 @@ export const DEDICATED_MODELS: Readonly<Record<string, string>> = {
   openrouter: "anthropic/claude-sonnet-5.6",
 };
 
+// Gateway model aliases (qa instance). Aliases resolve only in request bodies
+// on /v1/chat/completions, never in URL paths, and never appear in /v1/models.
+export const ALIAS_MODELS: Readonly<Record<string, string>> = {
+  chat: "evals-chat",
+};
+
 export const DEDICATED_CLASSIFIER_MODELS: Readonly<
   Record<string, { id: string; api: string; replacesChat: boolean }>
 > = {
-  "neuralwatt/nw-decision": {
-    id: "neuralwatt/nw-decision",
-    api: "typesafe-system-one",
-    replacesChat: true,
-  },
   "typesafe/jev-latest": {
     id: "typesafe/jev-latest",
     api: "typesafe-system-one",
@@ -34,7 +35,7 @@ export const DEDICATED_CLASSIFIER_MODELS: Readonly<
 // Proxy mode wraps local Pi providers by id; only these have one.
 export const PROXY_MODELS: Readonly<Record<string, string>> = {
   synthetic: "syn:small:text",
-  neuralwatt: "qwen4-35b",
+  neuralwatt: "nw-flash",
 };
 
 export async function isAccessible(target: string): Promise<boolean> {
