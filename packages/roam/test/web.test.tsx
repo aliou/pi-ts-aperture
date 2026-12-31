@@ -6,6 +6,7 @@ import {
 import { useState } from "react";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { AttributionSettings } from "../attribution-settings.tsx";
+import { ModelList } from "../model-list.tsx";
 import { ProviderSettings } from "../provider-settings.tsx";
 import type { ApertureConfigure, ApertureHeld } from "../settings-types.ts";
 import { ApertureSettings } from "../web.tsx";
@@ -76,7 +77,7 @@ beforeEach(async () => {
 
 afterEach(() => page.close(context));
 
-test("opens provider models in a searchable sheet", async () => {
+test("lists models by gateway provider on the settings page", async () => {
   await page.screen.findByText(gateway);
   expect(page.screen.queryByText("Send session ID")).toBeNull();
   await page.user.click(
@@ -84,28 +85,151 @@ test("opens provider models in a searchable sheet", async () => {
   );
   await page.screen.findByText("Send session ID");
   await page.screen.findByText("Enable Aperture MCP");
-  await page.user.click(await page.screen.findByText("Anthropic"));
-  const modelRows = await page.screen.findAllByText("Models");
-  expect(modelRows).toHaveLength(2);
-  await page.user.click(modelRows[1]!);
+  expect(page.screen.queryByText("Claude Test")).toBeNull();
+  await page.user.click(await page.screen.findByText("Models"));
   await page.screen.findByText("Claude Test");
+  await page.user.click(await page.screen.findByText("Hide models"));
+  expect(page.screen.queryByText("Claude Test")).toBeNull();
   expect(page.errors).toEqual([]);
 });
 
-test("keeps expansion separate from enablement and lets a disabled provider's models be edited", async () => {
+function modelsHeld(data: object) {
+  return {
+    data: {
+      providers: [],
+      catalogProviders: [
+        {
+          id: "anthropic",
+          name: "Anthropic",
+          description: "",
+          compatibility: {},
+          models: [
+            {
+              id: model.model,
+              name: model.name,
+              api: "anthropic-messages",
+              baseUrl: gateway,
+              kind: "chat",
+            },
+          ],
+        },
+      ],
+      ...data,
+    },
+    can: {},
+  } as unknown as ApertureHeld;
+}
+
+test("turns a model off from its row without opening it", async () => {
   const setModelEnabled = vi.fn().mockResolvedValue(null);
+  const read = vi.fn();
+  page.render(
+    <ModelList
+      configure={
+        { setModelEnabled, model: read } as unknown as ApertureConfigure
+      }
+      held={modelsHeld({})}
+    />,
+  );
+  await page.user.click(await page.screen.findByText("Models"));
+  await page.user.click(
+    await page.screen.findByRole("switch", { name: "Enable Claude Test" }),
+  );
+  expect(setModelEnabled).toHaveBeenCalledWith(
+    { provider: "anthropic", model: model.model, enabled: false },
+    expect.any(Object),
+  );
+  expect(read).not.toHaveBeenCalled();
+});
+
+test("keeps turned off models listed and leaves out disabled providers", async () => {
+  page.render(
+    <ModelList
+      configure={undefined}
+      held={modelsHeld({
+        providers: [
+          { id: "anthropic", enabled: true, disabledModels: [model.model] },
+        ],
+      })}
+    />,
+  );
+  await page.user.click(await page.screen.findByText("Models"));
+  const toggle = await page.screen.findByRole("switch", {
+    name: "Enable Claude Test",
+  });
+  expect(toggle.getAttribute("aria-checked")).toBe("false");
+  page.render(
+    <ModelList
+      configure={undefined}
+      held={modelsHeld({ providers: [{ id: "anthropic", enabled: false }] })}
+    />,
+  );
+  await vi.waitFor(() =>
+    expect(page.screen.queryByText("Claude Test")).toBeNull(),
+  );
+});
+
+test("edits and resets a model's context window", async () => {
+  const catalog = {
+    name: "Claude Test",
+    api: "anthropic-messages",
+    reasoning: true,
+    input: ["text", "image"],
+    contextWindow: 200_000,
+    maxTokens: 64_000,
+    cost: {},
+  };
+  let effective = catalog;
+  const setOverride = vi.fn(
+    async ({ patch }: { patch: { contextWindow: number | null } }) => {
+      effective = {
+        ...catalog,
+        contextWindow: patch.contextWindow ?? catalog.contextWindow,
+      };
+      return null;
+    },
+  );
+  const configure = {
+    setOverride,
+    model: async () => ({ effective, catalog, custom: false }),
+  } as unknown as ApertureConfigure;
+  page.render(<ModelList configure={configure} held={modelsHeld({})} />);
+  await page.user.click(await page.screen.findByText("Models"));
+  await page.user.click(await page.screen.findByText("Claude Test"));
+  const field = await page.screen.findByLabelText(/Context window/);
+  await page.user.clear(field);
+  await page.user.type(field, "0");
+  await page.screen.findByText("Enter a whole number above 0.");
+  await page.user.clear(field);
+  await page.user.type(field, "100000");
+  await page.user.click(
+    await page.screen.findByRole("button", { name: "Save" }),
+  );
+  await page.screen.findByText("Default: 200000");
+  expect(setOverride).toHaveBeenLastCalledWith(
+    { model: model.model, patch: { contextWindow: 100_000 } },
+    expect.any(Object),
+  );
+  await page.user.click(
+    await page.screen.findByRole("button", { name: "Reset" }),
+  );
+  expect(setOverride).toHaveBeenLastCalledWith(
+    { model: model.model, patch: { contextWindow: null } },
+    expect.any(Object),
+  );
+  await page.screen.findByDisplayValue("200000");
+  expect(page.errors).toEqual([]);
+});
+
+test("keeps expansion separate from enablement", async () => {
   function ProviderFixture() {
     const [enabled, setEnabled] = useState(true);
     const configure = {
-      setModelEnabled,
       setProviderEnabled: async (change) => {
         setEnabled(change.enabled);
         return null;
       },
-    } satisfies Pick<
-      ApertureConfigure,
-      "setModelEnabled" | "setProviderEnabled"
-    >;
+    } satisfies Pick<ApertureConfigure, "setProviderEnabled">;
     return (
       <ProviderSettings
         held={{} as ApertureHeld}
@@ -135,16 +259,9 @@ test("keeps expansion separate from enablement and lets a disabled provider's mo
   });
   await page.user.click(toggle);
   expect(toggle.getAttribute("aria-checked")).toBe("false");
-  expect(page.screen.queryByText("Models")).toBeNull();
+  expect(page.screen.queryByText("Pi provider")).toBeNull();
   await page.user.click(await page.screen.findByText("Anthropic"));
-  await page.user.click(await page.screen.findByText("Models"));
-  await page.user.click(
-    await page.screen.findByRole("switch", { name: /Claude Test/ }),
-  );
-  expect(setModelEnabled).toHaveBeenCalledWith(
-    { provider: "anthropic", model: model.model, enabled: false },
-    expect.any(Object),
-  );
+  await page.screen.findByText("Pi provider");
 });
 
 test("offers only the APIs the gateway reports compatible", async () => {
