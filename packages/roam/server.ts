@@ -551,11 +551,11 @@ export default defineFacet((host, self) => {
         setProviderApi: async ({ provider, api }, ctx) =>
           updateSelection(
             (current) =>
-              current.map((entry) =>
-                entry.id === provider
-                  ? { ...entry, api: api ?? undefined }
-                  : entry,
-              ),
+              current.map((entry) => {
+                if (entry.id !== provider) return entry;
+                const { api: _previous, ...rest } = entry;
+                return api === null ? rest : { ...rest, api };
+              }),
             ctx,
           ),
         setPiProviderId: async ({ provider, piProviderId }, ctx) =>
