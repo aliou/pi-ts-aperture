@@ -191,6 +191,28 @@ test("filters models and providers through configuration methods", async () => {
   });
 });
 
+test("resets a provider's API override to automatic", async () => {
+  const person = await server.person("Ann");
+  const provider = await server.thingIn(server.pi, "Aperture", {
+    baseUrl: GATEWAY,
+  });
+  await server.role(
+    server.pi,
+    provider,
+    { kind: "person", person: person.person },
+    "admin",
+  );
+  await server.holding(person, server.pi, provider, async (ref, ctx) => {
+    await ref.setProviderApi!(
+      { provider: "anthropic", api: "anthropic-messages" },
+      ctx,
+    );
+    assert.equal(ref.providers.value[0]?.api, "anthropic-messages");
+    await ref.setProviderApi!({ provider: "anthropic", api: null }, ctx);
+    assert.deepEqual(ref.providers.value, [{ id: "anthropic", enabled: true }]);
+  });
+});
+
 test("maps a renamed gateway provider to a Pi provider's definitions", async () => {
   const [native] = (await loadProvider("anthropic"))!.getModels();
   assert.ok(native?.promptCache);
