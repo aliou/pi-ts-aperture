@@ -167,7 +167,9 @@ test("filters models and providers through configuration methods", async () => {
       { provider: "anthropic", model: "anthropic/claude-test", enabled: false },
       ctx,
     );
-    assert.deepEqual(ref.providers.value[0]?.models, []);
+    assert.deepEqual(ref.providers.value[0]?.disabledModels, [
+      "anthropic/claude-test",
+    ]);
     assert.partialDeepStrictEqual(ref.catalogProviders.value[0]?.models, [
       { id: "anthropic/claude-test" },
     ]);
@@ -180,7 +182,7 @@ test("filters models and providers through configuration methods", async () => {
       { provider: "anthropic", model: "anthropic/claude-test", enabled: true },
       ctx,
     );
-    assert.deepEqual(ref.providers.value[0]?.models, ["anthropic/claude-test"]);
+    assert.deepEqual(ref.providers.value[0]?.disabledModels, []);
     assert.equal(ref.catalogProviders.value[0]?.models.length, 1);
     assert.equal(ref.routes.value.length, 1);
     await ref.setProviderEnabled!(
@@ -188,6 +190,151 @@ test("filters models and providers through configuration methods", async () => {
       ctx,
     );
     assert.equal(ref.routes.value.length, 0);
+  });
+});
+
+function serveModels(ids: string[]) {
+  fetchMock.mock.mockImplementation(
+    async (input: string | URL | Request) =>
+      new Response(
+        JSON.stringify(
+          String(input) === `${GATEWAY}/v1/models`
+            ? {
+                data: ids.map((id) => ({
+                  id,
+                  supported_endpoints: ["/v1/messages"],
+                  context_window_tokens: 200_000,
+                  max_output_tokens: 64_000,
+                  metadata: {
+                    provider: { id: "anthropic", name: "Anthropic" },
+                  },
+                })),
+              }
+            : {},
+        ),
+      ),
+  );
+}
+
+async function adminOf(provider: Awaited<ReturnType<typeof server.thingIn>>) {
+  const person = await server.person("Ann");
+  await server.role(
+    server.pi,
+    provider,
+    { kind: "person", person: person.person },
+    "admin",
+  );
+  return person;
+}
+
+test("offers models the gateway adds after another model was turned off", async () => {
+  serveModels(["claude-a", "claude-b"]);
+  const provider = await server.thingIn(server.pi, "Aperture", {
+    baseUrl: GATEWAY,
+  });
+  const person = await adminOf(provider);
+  await server.holding(person, server.pi, provider, async (ref, ctx) => {
+    await ref.setModelEnabled!(
+      { provider: "anthropic", model: "anthropic/claude-b", enabled: false },
+      ctx,
+    );
+    serveModels(["claude-a", "claude-b", "claude-c"]);
+    await ref.refreshModels!({}, ctx);
+    assert.deepEqual(
+      ref.routes.value.map(({ model }) => model),
+      ["anthropic/claude-a", "anthropic/claude-c"],
+    );
+  });
+});
+
+test("keeps the choices of a provider made with an allow list", async () => {
+  serveModels(["claude-a", "claude-b"]);
+  const provider = await server.thingIn(server.pi, "Aperture", {
+    baseUrl: GATEWAY,
+    providers: [
+      { id: "anthropic", enabled: true, models: ["anthropic/claude-a"] },
+    ],
+  });
+  const person = await adminOf(provider);
+  await server.holding(person, server.pi, provider, async (ref) => {
+    assert.deepEqual(ref.providers.value, [
+      {
+        id: "anthropic",
+        enabled: true,
+        disabledModels: ["anthropic/claude-b"],
+      },
+    ]);
+    assert.deepEqual(
+      ref.routes.value.map(({ model }) => model),
+      ["anthropic/claude-a"],
+    );
+  });
+});
+
+test("overrides a model's limits and reasoning until they are reset", async () => {
+  serveModels(["claude-a"]);
+  const provider = await server.thingIn(server.pi, "Aperture", {
+    baseUrl: GATEWAY,
+  });
+  const person = await adminOf(provider);
+  const registry = await server.host.registry(ModelDefinitions, context);
+  const definition = () =>
+    server.host.root(
+      (ctx) =>
+        registry.value
+          .get(ApertureProviderKind.name)
+          ?.value.definition(provider, "anthropic/claude-a", ctx),
+      context,
+    );
+  const model = "anthropic/claude-a";
+  await server.holding(person, server.pi, provider, async (ref, ctx) => {
+    const refreshedAt = ref.modelsRefreshedAt!.value;
+    await ref.setOverride!(
+      { model, patch: { contextWindow: 100_000, reasoning: true } },
+      ctx,
+    );
+    assert.deepEqual(ref.modelsRefreshedAt!.value, refreshedAt);
+    await ref.setOverride!({ model, patch: { maxTokens: 32_000 } }, ctx);
+    assert.notDeepEqual(ref.modelsRefreshedAt!.value, refreshedAt);
+    await ref.refreshModels!({}, ctx);
+    const overridden = {
+      contextWindow: 100_000,
+      maxTokens: 32_000,
+      reasoning: true,
+    };
+    const gateway = {
+      contextWindow: 200_000,
+      maxTokens: 64_000,
+      reasoning: false,
+    };
+    assert.partialDeepStrictEqual(await definition(), overridden);
+    assert.partialDeepStrictEqual(await ref.model!({ model }, ctx), {
+      effective: overridden,
+      catalog: gateway,
+      custom: false,
+    });
+    await until(
+      ref.models!,
+      ({ rows }) => rows[0]?.contextWindow === 100_000,
+      within("the overridden row", ctx),
+    );
+    await ref.setOverride!(
+      {
+        model,
+        patch: { contextWindow: null, maxTokens: null, reasoning: null },
+      },
+      ctx,
+    );
+    assert.partialDeepStrictEqual(await definition(), gateway);
+    await assert.rejects(
+      ref.setOverride!({ model, patch: { contextWindow: 0 } }, ctx),
+    );
+    await assert.rejects(
+      ref.setOverride!(
+        { model: "anthropic/unknown", patch: { reasoning: true } },
+        ctx,
+      ),
+    );
   });
 });
 
