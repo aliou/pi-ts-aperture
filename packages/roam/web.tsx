@@ -21,7 +21,6 @@ import {
 } from "@earendil-works/pi-roam/v1/web";
 import {
   ModelsRefreshedRow,
-  ModelsRow,
   PromptCacheSettings,
 } from "@earendil-works/pi-roam/v1/web/providers";
 import { useState } from "react";
@@ -31,6 +30,7 @@ import { GatewaySettings, validGateway } from "./gateway-settings.tsx";
 import { ApertureIcon } from "./icon.tsx";
 import { McpSettings } from "./mcp-settings.tsx";
 import { messages } from "./messages.ts";
+import { ModelList } from "./model-list.tsx";
 import { ProviderSettings } from "./provider-settings.tsx";
 import { SETTINGS_READ } from "./settings-types.ts";
 
@@ -75,15 +75,14 @@ export function ApertureSettings({
 }: ThingSettingsProps<typeof ApertureProviderKind, typeof SETTINGS_READ>) {
   const { t } = useMessages(messages);
   const action = useAction(held);
-  const models = held.data.models.rows;
   const configure = readOnly || action.pending ? undefined : held.can.configure;
   const manage = readOnly ? undefined : held.can.manage;
   const [advanced, setAdvanced] = useState(false);
 
   return (
     <div aria-busy={action.pending}>
+      <ModelList configure={configure} held={held} />
       <RowList>
-        <ModelsRow models={models} providerName={t("kindTitle")} />
         <ModelsRefreshedRow
           refreshedAt={held.data.modelsRefreshedAt}
           refresh={

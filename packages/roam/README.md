@@ -8,7 +8,8 @@ Create an Aperture provider and enter the gateway URL. Its name includes the gat
 
 Settings provide:
 
-- Searchable model sheets with upstream provider names and icons, plus provider/API controls.
+- A searchable **Models** list grouped by gateway provider. Each row has a switch that offers or hides the model, and opens a sheet to change its context window, max output, and reasoning. Changes survive refreshes and can be reset one by one.
+- Provider switches and API controls. Models of a disabled provider are not listed.
 - Gateway editing with catalog validation before saving.
 - A **Pi provider** choice for each gateway provider whose id differs from Pi's. It gives the models Pi's prompt cache lifetimes, input limits, and compatibility flags.
 - Prompt-cache retention and warming controls, shown once a model has prompt cache lifetimes. Both apply to every model of the Aperture provider.

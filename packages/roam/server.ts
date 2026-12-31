@@ -27,6 +27,7 @@ import {
   BUILT_IN_PROVIDERS,
   DEFAULT_PROMPT_CACHE,
   type ModelCatalog,
+  type ModelFields,
   type ModelId,
   ModelsRefreshedAt,
   PromptCache,
@@ -56,6 +57,7 @@ import {
 import {
   ApertureAttribution,
   ApertureCatalogProvider,
+  ApertureModelOverrides,
   ApertureProviderKind,
   ApertureProviderSelection,
   SESSION_ID_PLACEHOLDER,
@@ -73,6 +75,12 @@ import {
   toGatewayUrl,
 } from "./dist/core.js";
 import { messages } from "./messages.ts";
+import {
+  offeredModels,
+  patchOverrides,
+  withDisabledModels,
+  withOverride,
+} from "./model-selection.ts";
 import { aperturePlugin } from "./plugin.ts";
 
 const BaseUrl = aperturePlugin.thingValue(ApertureProviderKind, "base-url", {
@@ -81,7 +89,7 @@ const BaseUrl = aperturePlugin.thingValue(ApertureProviderKind, "base-url", {
   empty: "",
 });
 const Providers = aperturePlugin.thingValue(ApertureProviderKind, "providers", {
-  version: 3,
+  version: 4,
   schema: arr(ApertureProviderSelection),
   empty: [],
   migrate: (old) => old as Static<typeof ApertureProviderSelection>[],
@@ -105,6 +113,15 @@ const Models = aperturePlugin.thingValue(ApertureProviderKind, "catalog", {
   schema: arr(unknown() as Schema<JsonValue>),
   empty: [],
 });
+const Overrides = aperturePlugin.thingValue(
+  ApertureProviderKind,
+  "model-overrides",
+  {
+    version: 1,
+    schema: ApertureModelOverrides,
+    empty: {},
+  },
+);
 const RefreshedAt = aperturePlugin.thingValue(
   ApertureProviderKind,
   "refreshed-at",
@@ -188,6 +205,37 @@ function asModels(value: JsonValue[]): AnyModel[] {
   return value as unknown as AnyModel[];
 }
 
+function isChatModel(model: AnyModel): model is Model<Api> {
+  return isModelType(model, "chat");
+}
+
+function modelFields(model: Model<Api>): ModelFields {
+  const {
+    name,
+    api,
+    reasoning,
+    input,
+    contextWindow,
+    maxTokens,
+    cost,
+    thinkingLevelMap,
+    promptCache,
+    compat,
+  } = model;
+  return modelDefinition({
+    name,
+    api,
+    reasoning,
+    input,
+    contextWindow,
+    maxTokens,
+    cost,
+    thinkingLevelMap,
+    promptCache,
+    compat,
+  } as AnyModel) as unknown as ModelFields;
+}
+
 function catalogOf(problem: string | null): ModelCatalog {
   return problem === null
     ? { kind: "listed" }
@@ -208,11 +256,19 @@ export default defineFacet((host, self) => {
       object,
       provider as IdOf<typeof ApertureProviderKind>,
     );
+    const selections = Providers.at(
+      object,
+      provider as IdOf<typeof ApertureProviderKind>,
+    );
+    const overrides = Overrides.at(
+      object,
+      provider as IdOf<typeof ApertureProviderKind>,
+    );
     const infos = object.derive(
-      [models.value, providers.value],
-      ([value, catalogProviders]) =>
-        asModels(value)
-          .filter((model): model is Model<Api> => isModelType(model, "chat"))
+      [models.value, providers.value, selections.value, overrides.value],
+      ([value, catalogProviders, selected, changes]) =>
+        offeredModels(asModels(value), selected, changes, isChatModel)
+          .filter(isChatModel)
           .map((model) => {
             const upstream = catalogProviders.find((candidate) =>
               candidate.models.some(({ id }) => id === model.id),
@@ -233,8 +289,22 @@ export default defineFacet((host, self) => {
       object,
       provider as IdOf<typeof ApertureProviderKind>,
     );
+    const selections = Providers.at(
+      object,
+      provider as IdOf<typeof ApertureProviderKind>,
+    );
+    const overrides = Overrides.at(
+      object,
+      provider as IdOf<typeof ApertureProviderKind>,
+    );
     return {
-      models: async () => asModels(models.value.value).map(modelDefinition),
+      models: async () =>
+        offeredModels(
+          asModels(models.value.value),
+          selections.value.value,
+          overrides.value.value,
+          isChatModel,
+        ).map(modelDefinition),
     };
   });
   async function registryModels() {
@@ -263,7 +333,7 @@ export default defineFacet((host, self) => {
     const models = await fetchDedicatedCatalog(signal, {
       gatewayUrl,
       baseUrl: providerBaseUrl(gatewayUrl),
-      providers,
+      providers: providers.map(({ models: _models, ...provider }) => provider),
       getRegistryModels: () => nativeModels,
       classifierApis,
       getModelType,
@@ -308,6 +378,7 @@ export default defineFacet((host, self) => {
       BaseUrl,
       Providers,
       Models,
+      Overrides,
       RefreshedAt,
       CatalogProblem,
       CatalogProviders,
@@ -320,13 +391,40 @@ export default defineFacet((host, self) => {
       const baseUrl = BaseUrl.at(object, thing);
       const providers = Providers.at(object, thing);
       const models = Models.at(object, thing);
+      const overrides = Overrides.at(object, thing);
       const refreshedAt = RefreshedAt.at(object, thing);
       const problem = CatalogProblem.at(object, thing);
       const catalogProviders = CatalogProviders.at(object, thing);
       const promptCache = PromptCacheValue.at(object, thing);
       const attribution = Attribution.at(object, thing);
       const mcpServer = McpServer.at(object, thing);
+      const offered = () =>
+        offeredModels(
+          asModels(models.value.value),
+          providers.value.value,
+          overrides.value.value,
+          isChatModel,
+        );
+      const chatModel = (modelId: string) => {
+        const found = asModels(models.value.value)
+          .filter(isChatModel)
+          .find(({ id }) => id === modelId);
+        if (found === undefined)
+          throw invalid(
+            "args",
+            `aliou.aperture: model ${modelId} is not available`,
+            { message: messages.message("modelUnavailable") },
+          );
+        return found;
+      };
+      const convertModelAllowLists = (ctx: Ctx<PiRoamPrincipal>) =>
+        providers.update(
+          (current) =>
+            withDisabledModels(current, catalogProviders.value.value),
+          ctx,
+        );
       async function refresh(ctx: Ctx<PiRoamPrincipal>) {
+        await convertModelAllowLists(ctx);
         try {
           const catalog = await fetchCatalog(
             baseUrl.value.value,
@@ -354,6 +452,7 @@ export default defineFacet((host, self) => {
         ) => Static<typeof ApertureProviderSelection>[],
         ctx: Ctx<PiRoamPrincipal>,
       ) {
+        await convertModelAllowLists(ctx);
         await providers.update((current) => {
           const selection =
             current.length === 0
@@ -374,12 +473,19 @@ export default defineFacet((host, self) => {
         mcpServer: mcpServer.value,
         catalogProviders: catalogProviders.value,
         providers: providers.value,
-        routes: object.derive([models.value], ([value]) =>
-          asModels(value).flatMap((model) =>
-            "baseUrl" in model
-              ? [{ model: model.id, api: model.api, baseUrl: model.baseUrl }]
-              : [],
-          ),
+        routes: object.derive(
+          [models.value, providers.value, overrides.value],
+          ([value, selected, changes]) =>
+            offeredModels(
+              asModels(value),
+              selected,
+              changes,
+              isChatModel,
+            ).flatMap((model) =>
+              "baseUrl" in model
+                ? [{ model: model.id, api: model.api, baseUrl: model.baseUrl }]
+                : [],
+            ),
         ),
         info: object.derive([problem.value], ([details]) => ({
           providerType: DEDICATED_PROVIDER_ID as ProviderTypeId,
@@ -401,7 +507,7 @@ export default defineFacet((host, self) => {
           const selected =
             model === undefined
               ? undefined
-              : asModels(models.value.value).find(({ id }) => id === model);
+              : offered().find(({ id }) => id === model);
           if (model !== undefined && selected === undefined) {
             throw invalid(
               "args",
@@ -445,6 +551,7 @@ export default defineFacet((host, self) => {
           const gatewayUrl = toGatewayUrl(next);
           if (gatewayUrl === null)
             throw invalid("args", "aliou.aperture: a gateway URL is required");
+          await convertModelAllowLists(ctx);
           const catalog = await fetchCatalog(
             gatewayUrl,
             providers.value.value,
@@ -573,18 +680,35 @@ export default defineFacet((host, self) => {
             (current) =>
               current.map((entry) => {
                 if (entry.id !== provider) return entry;
-                const providerModels =
-                  catalogProviders.value.value.find(({ id }) => id === provider)
-                    ?.models ?? [];
-                const selected =
-                  entry.models ?? providerModels.map(({ id }) => id);
-                const models = enabled
-                  ? [...new Set([...selected, model])]
-                  : selected.filter((id) => id !== model);
-                return { ...entry, models };
+                const others = (entry.disabledModels ?? []).filter(
+                  (id) => id !== model,
+                );
+                return {
+                  ...entry,
+                  disabledModels: enabled ? others : [...others, model],
+                };
               }),
             ctx,
           );
+        },
+        model: async ({ model }) => {
+          const catalog = chatModel(model);
+          return {
+            effective: modelFields(
+              withOverride(catalog, overrides.value.value),
+            ),
+            catalog: modelFields(catalog),
+            custom: false,
+          };
+        },
+        setOverride: async ({ model, patch }, ctx) => {
+          chatModel(model);
+          await overrides.update(
+            (current) => patchOverrides(current, model, patch),
+            ctx,
+          );
+          if (patch.maxTokens !== undefined) await refresh(ctx);
+          return null;
         },
         modelsRefreshedAt: refreshedAt.value,
         refreshModels: async (_args, ctx) => {
@@ -604,7 +728,11 @@ export default defineFacet((host, self) => {
         ctx.abortSignal,
       );
       await BaseUrl.start(thing, toGatewayUrl(input.baseUrl)!, ctx);
-      await Providers.start(thing, providers, ctx);
+      await Providers.start(
+        thing,
+        withDisabledModels(providers, catalog.views),
+        ctx,
+      );
       await Models.start(thing, catalog.models.map(modelDefinition), ctx);
       await CatalogProviders.start(thing, catalog.views, ctx);
       await RefreshedAt.start(

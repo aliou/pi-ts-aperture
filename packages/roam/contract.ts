@@ -2,7 +2,9 @@ import {
   arr,
   bool,
   editor,
+  int,
   type JsonValue,
+  map,
   method,
   nul,
   obj,
@@ -14,7 +16,7 @@ import {
   unknown,
 } from "@earendil-works/pi-roam/v1";
 import { McpServerId } from "@earendil-works/pi-roam/v1/mcp";
-import { ModelProvider } from "@earendil-works/pi-roam/v1/providers";
+import { ModelProvider, ModelView } from "@earendil-works/pi-roam/v1/providers";
 import { messages } from "./messages.ts";
 import { aperturePlugin } from "./plugin.ts";
 
@@ -41,12 +43,34 @@ const ApertureProviderSelectionV2 = obj({
   models: opt(arr(str())),
 });
 
+const ApertureProviderSelectionV3 = obj({
+  id: str({ min: 1 }),
+  enabled: bool(),
+  api: opt(ApertureApi),
+  piProviderId: opt(str({ min: 1 })),
+  models: opt(arr(str())),
+});
+
 export const ApertureProviderSelection = obj({
   id: str({ min: 1 }),
   enabled: bool(),
   api: opt(ApertureApi),
   piProviderId: opt(str({ min: 1 })),
   models: opt(arr(str())),
+  disabledModels: opt(arr(str())),
+});
+
+const TokenLimit = int({ min: 1 });
+export const ApertureModelOverride = obj({
+  contextWindow: opt(TokenLimit),
+  maxTokens: opt(TokenLimit),
+  reasoning: opt(bool()),
+});
+export const ApertureModelOverrides = map(ApertureModelOverride);
+export const ApertureModelOverridePatch = obj({
+  contextWindow: opt(union([TokenLimit, nul()])),
+  maxTokens: opt(union([TokenLimit, nul()])),
+  reasoning: opt(union([bool(), nul()])),
 });
 
 const CatalogModel = obj({
@@ -160,7 +184,7 @@ export const ApertureProviderKind = aperturePlugin
   .evolve(
     (e) =>
       e
-        .state("providers", arr(ApertureProviderSelection))
+        .state("providers", arr(ApertureProviderSelectionV3))
         .addMethod(
           "setPiProviderId",
           obj({
@@ -178,6 +202,36 @@ export const ApertureProviderKind = aperturePlugin
             "setModelEnabled",
             "setAttribution",
             "setMcpEnabled",
+          ],
+        }),
+    {
+      input: obj({
+        baseUrl: str({ min: 1 }),
+        providers: opt(arr(ApertureProviderSelectionV3)),
+      }),
+    },
+  )
+  .evolve(
+    (e) =>
+      e
+        .state("providers", arr(ApertureProviderSelection))
+        .addMethod("model", obj({ model: str() }), ModelView)
+        .addMethod(
+          "setOverride",
+          obj({ model: str(), patch: ApertureModelOverridePatch }),
+          nul(),
+        )
+        .changeTick("configure", {
+          gives: [
+            "setBaseUrl",
+            "setProviderEnabled",
+            "setProviderApi",
+            "setPiProviderId",
+            "setModelEnabled",
+            "setAttribution",
+            "setMcpEnabled",
+            "model",
+            "setOverride",
           ],
         }),
     {

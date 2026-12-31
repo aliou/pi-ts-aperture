@@ -29,15 +29,13 @@ export const messages = aperturePlugin.messages({
     removeSessionHeader: (name: string) => `Remove ${name}`,
     selectedProviders: "Selected providers",
     allProviders: "All callable providers",
-    models: "Models",
-    searchModels: "Search models",
-    noModelsFound: "No models found.",
-    modelCount: (count: number) =>
-      `${count} ${count === 1 ? "model" : "models"}`,
+    modelUnavailable:
+      "This model isn't available. Refresh the models and try again.",
     apiRoutes: "API routes",
     advanced: "Advanced",
     connection: "Connection",
     includeProvider: "Include provider",
+    toggleModel: (name: string) => `Enable ${name}`,
     toggleProvider: (name: string) => `Enable ${name}`,
     api: "API",
     automaticApi: (api: string) => `Automatic (${api})`,

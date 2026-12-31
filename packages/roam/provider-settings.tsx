@@ -1,4 +1,4 @@
-import { Search, Stack, Switch, Text } from "@earendil-works/elanor-react";
+import { Switch } from "@earendil-works/elanor-react";
 import type { Static } from "@earendil-works/pi-roam/v1";
 import { BUILT_IN_PROVIDERS } from "@earendil-works/pi-roam/v1/providers";
 import {
@@ -6,11 +6,8 @@ import {
   PickRow,
   RowList,
   RowNote,
-  SheetFrame,
-  SwitchRow,
   useAction,
   useMessages,
-  useSheet,
   ValueRow,
 } from "@earendil-works/pi-roam/v1/web";
 import { useState } from "react";
@@ -36,8 +33,6 @@ export function ProviderSettings({
   const { t } = useMessages(messages);
   const action = useAction(held);
   const [open, setOpen] = useState(false);
-  const [query, setQuery] = useState("");
-  const sheet = useSheet();
   const enabled = selection?.enabled ?? true;
   const editable = action.pending ? undefined : configure;
   const selectableApis = getSelectableApis(provider.compatibility).filter(
@@ -65,9 +60,6 @@ export function ProviderSettings({
       label: name,
     })),
   ];
-  const shown = provider.models.filter((model) =>
-    `${model.name} ${model.id}`.toLowerCase().includes(query.toLowerCase()),
-  );
 
   return (
     <>
@@ -151,51 +143,7 @@ export function ProviderSettings({
             presentation="dropdown"
             value={selection?.piProviderId ?? AUTOMATIC}
           />
-          <ValueRow
-            label={t("models")}
-            onChoose={() => sheet.open("models")}
-            value={t("modelCount", provider.models.length)}
-          />
         </RowList>
-      ) : null}
-      {sheet.isOpen("models") ? (
-        <SheetFrame onClose={sheet.close} title={provider.name}>
-          <Stack gap="small">
-            {provider.models.length >= 8 ? (
-              <Search
-                aria-label={t("searchModels")}
-                onChange={(event) => setQuery(event.currentTarget.value)}
-                placeholder={t("searchModels")}
-                value={query}
-              />
-            ) : null}
-            {shown.length === 0 ? <Text>{t("noModelsFound")}</Text> : null}
-            <RowList>
-              {shown.map((model) => (
-                <SwitchRow
-                  checked={selection?.models?.includes(model.id) ?? true}
-                  description={`${model.id} · ${model.api}`}
-                  disabled={editable === undefined}
-                  key={model.id}
-                  label={model.name}
-                  onChange={(enabled) => {
-                    if (editable === undefined) return;
-                    void action.run((ctx) =>
-                      editable.setModelEnabled(
-                        {
-                          provider: provider.id,
-                          model: model.id,
-                          enabled,
-                        },
-                        ctx,
-                      ),
-                    );
-                  }}
-                />
-              ))}
-            </RowList>
-          </Stack>
-        </SheetFrame>
       ) : null}
       <ErrorLine text={action.error} />
     </>
