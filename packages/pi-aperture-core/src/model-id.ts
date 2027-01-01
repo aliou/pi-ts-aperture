@@ -8,6 +8,14 @@ import type {
   TranscriptContext,
 } from "@earendil-works/pi-ai";
 
+export function splitModelId(id: string) {
+  const slash = id.indexOf("/");
+  return {
+    providerId: id.slice(0, Math.max(slash, 0)),
+    modelId: id.slice(slash + 1),
+  };
+}
+
 /**
  * Match same-model history to the transport id before pi-ai converts it.
  * Session messages keep public/catalog ids for restore; pi-ai compares them
