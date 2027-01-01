@@ -57,6 +57,8 @@ export interface DedicatedProviderConfig {
    * with the same id as the gateway provider.
    */
   piProviderId?: string;
+  /** HTTP headers sent with every request to this provider's models. */
+  headers?: Record<string, string>;
 }
 
 /**
