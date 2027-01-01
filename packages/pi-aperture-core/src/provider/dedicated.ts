@@ -14,6 +14,8 @@ import {
   buildStream,
   buildStreamSimple,
 } from "../api-routing";
+import { requestHeaders } from "../request-headers";
+import type { DedicatedProviderSelection } from "./catalog";
 
 export type ClassifierApis = Readonly<Record<string, ProviderClassifier>>;
 
@@ -47,9 +49,22 @@ export function createDedicatedProvider(
     createAssistantMessageEventStream: typeof createAssistantMessageEventStream;
     isModelType: typeof isModelType;
   },
+  providers: readonly DedicatedProviderSelection[],
   headers?: ProviderHeaders,
 ): Provider {
   let liveModels: AnyModel[] = [];
+  const headersByProvider = Object.fromEntries(
+    providers.map((provider) => [provider.id, provider.headers]),
+  );
+
+  const stream = buildStream(
+    upstreams,
+    runtime.createAssistantMessageEventStream,
+  );
+  const streamSimple = buildStreamSimple(
+    upstreams,
+    runtime.createAssistantMessageEventStream,
+  );
 
   return {
     id: DEDICATED_PROVIDER_ID,
@@ -81,7 +96,10 @@ export function createDedicatedProvider(
           `Aperture provider has no classifier implementation for "${model.api}"`,
         );
       }
-      return upstream.classify(model, context, options);
+      return upstream.classify(model, context, {
+        ...options,
+        headers: requestHeaders(headersByProvider, model.id, options?.headers),
+      });
     },
     refreshModels: async (context) => {
       const models = await refresh(context);
@@ -92,10 +110,15 @@ export function createDedicatedProvider(
         },
       });
     },
-    stream: buildStream(upstreams, runtime.createAssistantMessageEventStream),
-    streamSimple: buildStreamSimple(
-      upstreams,
-      runtime.createAssistantMessageEventStream,
-    ),
+    stream: (model, context, options) =>
+      stream(model, context, {
+        ...options,
+        headers: requestHeaders(headersByProvider, model.id, options?.headers),
+      }),
+    streamSimple: (model, context, options) =>
+      streamSimple(model, context, {
+        ...options,
+        headers: requestHeaders(headersByProvider, model.id, options?.headers),
+      }),
   };
 }

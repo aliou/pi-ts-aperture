@@ -97,6 +97,7 @@ export function registerDedicatedProvider(
       compatUpstreams,
       classifierApis,
       { createAssistantMessageEventStream, isModelType },
+      [],
     ),
   );
 }
