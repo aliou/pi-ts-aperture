@@ -14,7 +14,7 @@ import type {
 } from "@earendil-works/pi-ai";
 import { getModelType, isModelType } from "@earendil-works/pi-ai";
 import { builtinProviders } from "@earendil-works/pi-ai/providers/all";
-import { beforeEach, describe, expect, test, vi } from "vitest";
+import { assert, beforeEach, describe, expect, test, vi } from "vitest";
 import type { ProvenanceOptions } from "./headers";
 import createApertureProvider, {
   DEFAULT_ATTRIBUTION_URL,
@@ -481,6 +481,82 @@ describe("createApertureProvider", () => {
     expect(String(fetchMock.mock.calls[0]?.[0])).toBe(
       `${GATEWAY}/v1/decisions`,
     );
+  });
+});
+
+describe("provider headers", () => {
+  const memoryStore = {
+    read: async () => undefined,
+    write: async () => undefined,
+    delete: async () => undefined,
+  };
+
+  async function sentHeaders(
+    modelId: string,
+    compatibility: ApertureProvider["compatibility"],
+    headers?: ProviderHeaders,
+  ): Promise<Headers> {
+    providersMock.mockResolvedValue([
+      gatewayProvider("acme", ["org/model"], compatibility),
+      gatewayProvider("northwind", ["model"], compatibility),
+    ]);
+    const provider = createApertureProvider({
+      baseUrl: GATEWAY,
+      providers: [
+        {
+          id: "acme",
+          enabled: true,
+          piProviderId: "anthropic",
+          headers: { "x-tools": "off" },
+        },
+        { id: "northwind", enabled: true },
+      ],
+    });
+    await refreshWithStore(provider, memoryStore, true);
+    const model = provider.getModels().find(({ id }) => id === modelId);
+    assert(model, "model should be in the catalog");
+    const requests: Request[] = [];
+    await provider
+      .streamSimple(
+        model,
+        { messages: [{ role: "user", content: "Hi", timestamp: 0 }] },
+        {
+          apiKey: "-",
+          maxRetries: 0,
+          headers,
+          fetch: async (input, init) => {
+            requests.push(new Request(input, init));
+            return new Response("{}", { status: 400 });
+          },
+        },
+      )
+      .result();
+    expect(requests).toHaveLength(1);
+    return requests[0].headers;
+  }
+
+  test.each([
+    ["openai-completions", { openai_chat: true }],
+    ["anthropic-messages", { anthropic_messages: true }],
+    ["google-generative-ai", { gemini_generate_content: true }],
+  ])("sends a provider's headers over %s", async (_api, compatibility) => {
+    const headers = await sentHeaders("acme/org/model", compatibility);
+    expect(headers.get("x-tools")).toBe("off");
+    expect(headers.get("referer")).toBe(DEFAULT_ATTRIBUTION_URL);
+  });
+
+  test("keeps headers from other providers' models", async () => {
+    const headers = await sentHeaders("northwind/model", { openai_chat: true });
+    expect(headers.has("x-tools")).toBe(false);
+  });
+
+  test("lets request headers win", async () => {
+    const headers = await sentHeaders(
+      "acme/org/model",
+      { openai_chat: true },
+      { "x-tools": "on" },
+    );
+    expect(headers.get("x-tools")).toBe("on");
   });
 });
 

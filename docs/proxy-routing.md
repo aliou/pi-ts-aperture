@@ -21,6 +21,12 @@ Read this before changing proxy mode (`packages/pi/extensions/aperture/proxy/`) 
 - Every model gets the placeholder auth, because Pi resolves auth per provider.
 - Passthrough `openai-responses` routes whose upstream base URL is exactly `https://api.openai.com/v1` keep that URL. Their requests are redirected through `options.fetch` (`proxy/openai-passthrough.ts`), because Pi's ChatGPT sign-in detection needs the native URL.
 
+## Provider headers
+
+Custom headers on a dedicated provider entry belong to the request, not the catalog. `createDedicatedProvider` indexes them by gateway provider id at registration and adds them at dispatch, before a path-embedding API loses its `provider/` prefix. Headers already on the request win. Keep them off catalog models and out of `buildCatalogKey`, so a header change never invalidates a stored catalog.
+
+In Pi, saving settings re-registers the provider with the current headers. In Roam, `authorize` cannot pick a provider: Roam calls it without a model for plugin kinds. It returns every provider's headers in the request auth's `env`, which never goes over HTTP, and the worker adds the ones matching the model.
+
 ## Lifecycle ordering
 
 - Register the placeholder-key auth override synchronously, before awaiting the catalog fetch. Otherwise an immediate `/spawn` can race the auth setup.
