@@ -60,6 +60,7 @@ import {
   ApertureModelOverrides,
   ApertureProviderKind,
   ApertureProviderSelection,
+  PROVIDER_HEADERS_ENV,
   SESSION_ID_PLACEHOLDER,
 } from "./contract.ts";
 import {
@@ -89,7 +90,7 @@ const BaseUrl = aperturePlugin.thingValue(ApertureProviderKind, "base-url", {
   empty: "",
 });
 const Providers = aperturePlugin.thingValue(ApertureProviderKind, "providers", {
-  version: 4,
+  version: 5,
   schema: arr(ApertureProviderSelection),
   empty: [],
   migrate: (old) => old as Static<typeof ApertureProviderSelection>[],
@@ -200,6 +201,17 @@ const classifierApis = {
 };
 
 const HEADER_NAME = /^[!#$%&'*+\-.^_`|~0-9A-Za-z]+$/;
+
+function normalizedHeaders(headers: Readonly<Record<string, string>>) {
+  try {
+    return Object.fromEntries(new Headers(headers));
+  } catch {
+    throw invalid(
+      "args",
+      "aliou.aperture: provider headers must be valid HTTP headers",
+    );
+  }
+}
 
 function asModels(value: JsonValue[]): AnyModel[] {
   return value as unknown as AnyModel[];
@@ -463,6 +475,14 @@ export default defineFacet((host, self) => {
               : current;
           return change(selection);
         }, ctx);
+        return null;
+      }
+
+      async function updateCatalogSelection(
+        change: Parameters<typeof updateSelection>[0],
+        ctx: Ctx<PiRoamPrincipal>,
+      ) {
+        await updateSelection(change, ctx);
         await refresh(ctx);
         return null;
       }
@@ -514,6 +534,12 @@ export default defineFacet((host, self) => {
               `aliou.aperture: model ${model} is not offered`,
             );
           }
+          const providerHeaders = providers.value.value.flatMap(
+            ({ id, headers }) =>
+              headers && Object.keys(headers).length > 0
+                ? [[id, headers] as const]
+                : [],
+          );
           return {
             auth: {
               apiKey: "-",
@@ -535,6 +561,15 @@ export default defineFacet((host, self) => {
                 ? { baseUrl: selected.baseUrl }
                 : {}),
             },
+            ...(providerHeaders.length > 0
+              ? {
+                  env: {
+                    [PROVIDER_HEADERS_ENV]: JSON.stringify(
+                      Object.fromEntries(providerHeaders),
+                    ),
+                  },
+                }
+              : {}),
             source: "aperture gateway",
           };
         },
@@ -647,8 +682,20 @@ export default defineFacet((host, self) => {
           await mcpServer.update(() => made.thing, ctx);
           return null;
         },
+        setProviderHeaders: async ({ provider, headers }, ctx) => {
+          const normalized = normalizedHeaders(headers);
+          return updateSelection(
+            (current) =>
+              current.map((entry) =>
+                entry.id === provider
+                  ? { ...entry, headers: normalized }
+                  : entry,
+              ),
+            ctx,
+          );
+        },
         setProviderEnabled: async ({ provider, enabled }, ctx) =>
-          updateSelection(
+          updateCatalogSelection(
             (current) =>
               current.map((entry) =>
                 entry.id === provider ? { ...entry, enabled } : entry,
@@ -656,7 +703,7 @@ export default defineFacet((host, self) => {
             ctx,
           ),
         setProviderApi: async ({ provider, api }, ctx) =>
-          updateSelection(
+          updateCatalogSelection(
             (current) =>
               current.map((entry) => {
                 if (entry.id !== provider) return entry;
@@ -666,7 +713,7 @@ export default defineFacet((host, self) => {
             ctx,
           ),
         setPiProviderId: async ({ provider, piProviderId }, ctx) =>
-          updateSelection(
+          updateCatalogSelection(
             (current) =>
               current.map((entry) => {
                 if (entry.id !== provider) return entry;
@@ -676,7 +723,7 @@ export default defineFacet((host, self) => {
             ctx,
           ),
         setModelEnabled: async ({ provider, model, enabled }, ctx) => {
-          return updateSelection(
+          return updateCatalogSelection(
             (current) =>
               current.map((entry) => {
                 if (entry.id !== provider) return entry;

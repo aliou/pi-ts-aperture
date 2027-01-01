@@ -14,6 +14,10 @@ export {
   DEDICATED_PROVIDER_ID,
 } from "@aliou/pi-ts-aperture-core/provider/dedicated";
 export {
+  type HeadersByProvider,
+  requestHeaders,
+} from "@aliou/pi-ts-aperture-core/request-headers";
+export {
   APERTURE_SYSTEM_ONE_API,
   createClassifier as createSystemOneClassifier,
 } from "@aliou/pi-ts-aperture-core/system-one";
