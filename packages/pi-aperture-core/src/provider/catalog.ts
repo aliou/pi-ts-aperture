@@ -37,6 +37,7 @@ export interface DedicatedProviderSelection {
   id: string;
   enabled: boolean;
   api?: Api;
+  piProviderId?: string;
   models?: readonly string[];
 }
 
@@ -47,14 +48,6 @@ export interface DedicatedProviderSelection {
  */
 type DedicatedStoreEntry = ModelsStoreEntry & { catalogKey?: string };
 
-/**
- * Identity of the catalog a store entry was built from: gateway origin plus
- * the normalized dedicated provider filter, with api overrides recorded as
- * `id@api` so a catalog stamped for a different routing api never replays.
- * Comparing keys on cache-only restore rejects catalogs for a different
- * gateway (origin equality, not a string prefix, so `gateway.example.evil`
- * never matches `gateway.example`) or provider selection.
- */
 export function buildCatalogKey(
   gatewayUrl: string,
   providers: readonly DedicatedProviderSelection[],
@@ -69,7 +62,7 @@ export function buildCatalogKey(
     .filter((p) => p.enabled)
     .map((p) => {
       const base = p.api ? `${p.id}@${p.api}` : p.id;
-      return base;
+      return p.piProviderId ? `${base}=${p.piProviderId}` : base;
     })
     .sort();
   const filter = providers.length === 0 ? "*" : enabled.join(",");
@@ -115,6 +108,7 @@ export function buildModels(
   registryModels: readonly AnyModel[],
   modelsDev: ModelsDevCatalog | null,
   apiOverrides: ReadonlyMap<string, Api>,
+  piProviderIds: ReadonlyMap<string, string>,
   classifierApis: ClassifierApis,
   notify?: (warning: string) => void,
 ): AnyModel[] {
@@ -162,13 +156,14 @@ export function buildModels(
       }
       api = getApiForCompatibility(provider.compatibility);
     }
-    const providerUpstream = upstreamByProvider.get(provider.id);
+    const piProviderId = piProviderIds.get(provider.id) ?? provider.id;
+    const providerUpstream = upstreamByProvider.get(piProviderId);
     for (const modelId of provider.models) {
       const modelInfo = provider.modelInfoById[modelId];
       // Fall back to a model-id lookup when the provider id does not match a
       // native Pi provider (e.g. a custom Aperture provider name).
       const upstreamBaseUrl = providerUpstream ?? upstreamByModel.get(modelId);
-      const metadata = resolveModelMetadata(provider.id, modelId, {
+      const metadata = resolveModelMetadata(piProviderId, modelId, {
         registryModels: metadataRegistry,
         modelsDev,
       });
@@ -333,6 +328,11 @@ export async function fetchDedicatedCatalog(
   const apiOverrides = new Map(
     providers.flatMap((p) => (p.api ? [[p.id, p.api] as const] : [])),
   );
+  const piProviderIds = new Map(
+    providers.flatMap((p) =>
+      p.piProviderId ? [[p.id, p.piProviderId] as const] : [],
+    ),
+  );
   const selected = filterProviders(gatewayProviders, providers);
   const catalog = buildModels(
     options.getModelType,
@@ -342,6 +342,7 @@ export async function fetchDedicatedCatalog(
     getRegistryModels(),
     modelsDev,
     apiOverrides,
+    piProviderIds,
     classifierApis,
     notify,
   );

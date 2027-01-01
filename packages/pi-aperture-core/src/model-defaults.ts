@@ -93,6 +93,16 @@ export function buildDefaultModelConfig(model: ApertureModelDefaultsInput) {
     contextWindow,
     maxTokens,
     ...(metadata?.compat ? { compat: metadata.compat } : {}),
+    ...(metadata?.promptCache ? { promptCache: metadata.promptCache } : {}),
+    ...(metadata?.inputLimits ? { inputLimits: metadata.inputLimits } : {}),
+    ...(metadata?.samplingParams
+      ? { samplingParams: metadata.samplingParams }
+      : {}),
+    ...(metadata?.samplingParamsByThinkingLevel
+      ? {
+          samplingParamsByThinkingLevel: metadata.samplingParamsByThinkingLevel,
+        }
+      : {}),
   };
 }
 

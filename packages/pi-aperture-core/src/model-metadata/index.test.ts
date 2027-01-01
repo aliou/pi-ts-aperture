@@ -22,6 +22,13 @@ function registryModel(overrides: Partial<Model<Api>>): Model<Api> {
   } as Model<Api>;
 }
 
+const endpointFields = {
+  promptCache: { short: 300, long: 3600 },
+  inputLimits: { maxRequestBytes: 1_000 },
+  samplingParams: { top_p: 0.9 },
+  samplingParamsByThinkingLevel: { high: { top_p: 0.8 } },
+} satisfies Partial<Model<Api>>;
+
 const catalog: ModelsDevCatalog = {
   zai: {
     models: {
@@ -112,6 +119,7 @@ describe("resolveModelMetadata / Pi registry", () => {
         low: "low",
       } as Model<Api>["thinkingLevelMap"],
       compat: { supportsStore: false } as Model<Api>["compat"],
+      ...endpointFields,
     });
     const metadata = resolveModelMetadata("openai", "gpt-5", {
       registryModels: [model],
@@ -130,6 +138,7 @@ describe("resolveModelMetadata / Pi registry", () => {
     });
     expect(metadata.thinkingLevelMap).toEqual({ off: null, low: "low" });
     expect(metadata.compat).toEqual({ supportsStore: false });
+    expect(metadata).toMatchObject(endpointFields);
   });
 
   test("model-id fallback copies capabilities but not cost; copies only model-intrinsic compat", () => {
@@ -143,6 +152,7 @@ describe("resolveModelMetadata / Pi registry", () => {
         supportsLongCacheRetention: false,
         forceAdaptiveThinking: true,
       } as Model<Api>["compat"],
+      ...endpointFields,
     });
     const metadata = resolveModelMetadata("my-openai-alias", "gpt-5", {
       registryModels: [model],
@@ -158,6 +168,9 @@ describe("resolveModelMetadata / Pi registry", () => {
     // ...endpoint-specific fields are not.
     expect(metadata.compat?.supportsStore).toBeUndefined();
     expect(metadata.compat?.supportsLongCacheRetention).toBeUndefined();
+    for (const field of Object.keys(endpointFields)) {
+      expect(metadata).not.toHaveProperty(field);
+    }
   });
 
   test("model-id fallback with endpoint-only compat copies nothing", () => {

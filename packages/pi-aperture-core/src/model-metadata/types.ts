@@ -12,4 +12,8 @@ export interface ModelMetadata {
   cost?: Model<Api>["cost"];
   /** Only set from a provider-exact Pi registry match. */
   compat?: Model<Api>["compat"];
+  promptCache?: Model<Api>["promptCache"];
+  inputLimits?: Model<Api>["inputLimits"];
+  samplingParams?: Model<Api>["samplingParams"];
+  samplingParamsByThinkingLevel?: Model<Api>["samplingParamsByThinkingLevel"];
 }
