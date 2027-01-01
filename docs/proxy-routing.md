@@ -34,6 +34,8 @@ Dedicated mode matches the registry by provider id and model id, using `dedicate
 
 A stored dedicated catalog is restored only when its key matches the current gateway origin, enabled providers, `api` overrides, and `piProviderId` mappings.
 
+The provider package's tests compare every built-in Pi model with its mapped gateway model. When Pi adds a model field, either copy it or add it to `UNCOPIED_MODEL_FIELDS`.
+
 ## Classifiers
 
 A model served only over `/v1/systemone` becomes a classifier. A model served over `/v1/decisions` also gets an `openai-decisions` classifier. Classifiers are emitted only for APIs in the injected `classifierApis`. pi-ai does not export its classifier factories, so the clients are reimplemented in `packages/pi-aperture-core/src/`.

@@ -12,7 +12,8 @@ import type {
   RefreshModelsContext,
   TranscriptContext,
 } from "@earendil-works/pi-ai";
-import { getModelType } from "@earendil-works/pi-ai";
+import { getModelType, isModelType } from "@earendil-works/pi-ai";
+import { builtinProviders } from "@earendil-works/pi-ai/providers/all";
 import { beforeEach, describe, expect, test, vi } from "vitest";
 import type { ProvenanceOptions } from "./headers";
 import createApertureProvider, {
@@ -50,6 +51,21 @@ const providersMock = vi.mocked(mocks.providers);
 const fetchModelsDevCatalogMock = vi.mocked(mocks.fetchModelsDevCatalog);
 
 const GATEWAY = "https://ai.pango-lin.ts.net";
+
+const UNCOPIED_MODEL_FIELDS = [
+  "id",
+  "provider",
+  "api",
+  "baseUrl",
+  "headers",
+  "type",
+  "rank",
+  "label",
+  "lab",
+  "enabled",
+  "providers",
+  "free",
+];
 
 function chatModel(
   id: string,
@@ -264,6 +280,46 @@ describe("createApertureProvider", () => {
       baseUrl: `${GATEWAY}/v1`,
     });
   });
+
+  test.each(builtinProviders().map((native) => [native.id, native] as const))(
+    "a gateway provider mapped to %s keeps every native model field",
+    async (piProviderId, native) => {
+      const nativeModels = native
+        .getModels()
+        .filter((model) => isModelType(model, "chat"));
+      providersMock.mockResolvedValue([
+        gatewayProvider(
+          "renamed",
+          nativeModels.map(({ id }) => id),
+        ),
+      ]);
+      const provider = createApertureProvider({
+        baseUrl: GATEWAY,
+        registryModels: () => nativeModels,
+        providers: [{ id: "renamed", enabled: true, piProviderId }],
+      });
+
+      const models = await refreshWithStore(
+        provider,
+        {
+          read: async () => undefined,
+          write: async () => undefined,
+          delete: async () => undefined,
+        },
+        true,
+      );
+
+      expect(models).toHaveLength(nativeModels.length);
+      for (const [index, model] of nativeModels.entries()) {
+        const expected = Object.fromEntries(
+          Object.entries(model).filter(
+            ([field]) => !UNCOPIED_MODEL_FIELDS.includes(field),
+          ),
+        );
+        expect(models[index], model.id).toMatchObject(expected);
+      }
+    },
+  );
 
   test("filters gateway providers and applies api overrides via providers", async () => {
     providersMock.mockResolvedValue([
