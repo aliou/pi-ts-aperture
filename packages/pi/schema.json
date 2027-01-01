@@ -145,6 +145,10 @@
         "api": {
           "$ref": "#/definitions/RoutableApi",
           "description": "Route this provider's models through a specific Pi API instead of the one auto-picked from the compatibility map. Validated on every catalog refresh; falls back to auto with a warning when not served. Part of the catalog key, so cached catalogs under a different api are never replayed."
+        },
+        "piProviderId": {
+          "type": "string",
+          "description": "Pi provider whose model definitions these models use. Defaults to the one with the same id as the gateway provider."
         }
       },
       "required": [

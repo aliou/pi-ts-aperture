@@ -67,7 +67,7 @@ export function registerApertureSettings(
 
     extraTabs: [
       buildProxyTab(getKnownModels),
-      buildDedicatedTab(),
+      buildDedicatedTab(getKnownModels),
       buildMcpTab(),
     ],
 

@@ -1,17 +1,23 @@
 import {
   type ExtraSettingsTab,
+  FuzzySelector,
   SettingsDetailEditor,
   type SettingsDetailField,
   type SettingsSection,
   type SettingsSubmenuContext,
+  type SettingsTheme,
 } from "@aliou/pi-utils-settings";
 import { ApertureClient } from "@aliou/ts-aperture-client";
+import type { AnyModel } from "@earendil-works/pi-ai";
 import type {
   ApertureConfig,
   DedicatedProviderConfig,
   ResolvedConfig,
 } from "../../shared/config/loader";
-import { mapDedicatedProviders } from "../../shared/provider-mapping";
+import {
+  localProviderIds,
+  mapDedicatedProviders,
+} from "../../shared/provider-mapping";
 import { AsyncEditor } from "./async-editor";
 import {
   apiSelectionField,
@@ -22,19 +28,46 @@ import {
   SETTINGS_CONTENT_HEIGHT,
 } from "./shared";
 
-/**
- * Build the Dedicated extra tab.
- *
- * Hosts the dedicated-enable toggle and the providers submenu, which
- * filters which Aperture gateway providers contribute models to the
- * standalone `aperture` provider. The submenu lists one row per provider
- * with its enabled state; each row opens a per-provider submenu holding the
- * include toggle and the API override.
- */
-export function buildDedicatedTab(): ExtraSettingsTab<
-  ApertureConfig,
-  ResolvedConfig
-> {
+function piProviderField({
+  provider,
+  localIds,
+  theme,
+  onChange,
+}: {
+  provider: DedicatedProviderConfig;
+  localIds: readonly string[];
+  theme: SettingsTheme;
+  onChange: () => void;
+}): SettingsDetailField {
+  const auto = `auto (${localIds.includes(provider.id) ? provider.id : "no match"})`;
+  const getValue = () => provider.piProviderId ?? auto;
+  return {
+    type: "submenu",
+    id: `dedicated.provider.${provider.id}.piProviderId`,
+    label: "Pi provider",
+    description:
+      "Local Pi provider whose model definitions these models use, including prompt cache lifetimes and compatibility. Auto uses the one with the same id.",
+    getValue,
+    submenu: (done, ctx) =>
+      new FuzzySelector({
+        label: `Pi provider for ${provider.name ?? provider.id}`,
+        items: [auto, ...localIds],
+        currentValue: getValue(),
+        theme,
+        hideHint: ctx.hideHint,
+        onSelect: (value) => {
+          provider.piProviderId = value === auto ? undefined : value;
+          onChange();
+          done();
+        },
+        onDone: () => done(),
+      }),
+  };
+}
+
+export function buildDedicatedTab(
+  getKnownModels: () => AnyModel[],
+): ExtraSettingsTab<ApertureConfig, ResolvedConfig> {
   return {
     id: "dedicated",
     label: "Dedicated",
@@ -89,6 +122,7 @@ export function buildDedicatedTab(): ExtraSettingsTab<
                         gatewayProviders,
                         dedicatedProviders,
                       );
+                    const localIds = localProviderIds(getKnownModels());
                     const persistProviders = () => {
                       const updated = structuredClone(draft) as ApertureConfig;
                       updated.dedicated = {
@@ -135,6 +169,12 @@ export function buildDedicatedTab(): ExtraSettingsTab<
                                   falseLabel: "disabled",
                                 },
                                 ...(apiField ? [apiField] : []),
+                                piProviderField({
+                                  provider: p,
+                                  localIds,
+                                  theme: settingsTheme,
+                                  onChange: persistProviders,
+                                }),
                               ],
                               theme: settingsTheme,
                               requestRender: providerCtx.requestRender,

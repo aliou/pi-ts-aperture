@@ -99,6 +99,7 @@ Configuration is saved globally to `~/.pi/agent/extensions/aperture.json`. The s
     "providers": [
       { "id": "anthropic", "name": "Anthropic", "enabled": true },
       { "id": "openrouter", "name": "OpenRouter", "enabled": true, "api": "anthropic-messages" },
+      { "id": "claude-team", "name": "Claude Team", "enabled": true, "piProviderId": "anthropic" },
       { "id": "google", "name": "Google", "enabled": false }
     ]
   },
@@ -114,6 +115,7 @@ Notes:
 - Gateway providers that require client authentication forward the local provider's credential (including Pi OAuth); other providers use server-side credential injection.
 - `keepGatewayModelsOnly` (per proxy provider, default `false`) hides that provider's local models the gateway doesn't serve instead of letting them fail at request time.
 - `api` (per provider, unset by default) forces a specific Pi API (`openai-completions`, `anthropic-messages`, `openai-responses`, `google-generative-ai`, `google-vertex`, `bedrock-converse-stream`) instead of the one picked from the gateway's compatibility map. Use it for providers Aperture serves through more than one API. If the gateway stops serving the override, the provider falls back to auto with a warning.
+- `piProviderId` (per dedicated provider, unset by default) names the local Pi provider whose model definitions to use when the gateway provider has a different id. Without a match by id or `piProviderId`, models found by model id alone get their capabilities but not their prompt cache lifetimes, input limits, or endpoint-specific `compat` flags.
 - An empty `dedicated.providers` list means all gateway providers are included. Passthrough providers are excluded: the dedicated provider never forwards a client credential.
 - Models the gateway serves only over the System One endpoint (`/v1/systemone`) appear on the `aperture` provider as classifiers, callable via `models.classify`, not as chat models. Models that also serve the OpenAI Decisions endpoint (`/v1/decisions`) keep their chat entry and gain an `openai-decisions` classifier alongside it. Configure both per model with `model_compatibility` in the Aperture config.
 - Model metadata belongs in `~/.pi/agent/models.json`, not in the extension config.

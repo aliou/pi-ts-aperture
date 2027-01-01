@@ -28,7 +28,11 @@ Read this before changing proxy mode (`packages/pi/extensions/aperture/proxy/`) 
 
 ## Model metadata
 
-Token limits advertised by the gateway's `/v1/models` outrank catalog metadata, because they describe the route rather than the model. Everything else resolves from `~/.pi/agent/models.json`, then the Pi registry, then models.dev. The extension config never persists a model cache.
+Token limits and prices from the gateway's `/v1/models` outrank catalog metadata, because they describe the route rather than the model. Everything else resolves from `~/.pi/agent/models.json`, then the Pi registry, then models.dev. The extension config never persists a model cache.
+
+Dedicated mode matches the registry by provider id and model id, using `dedicated.providers[].piProviderId` in place of the gateway id when it is set. A match by model id alone copies only capabilities: `promptCache`, `inputLimits`, sampling defaults, and most `compat` flags describe an endpoint, so they need a provider match, and so does cost. Don't infer the provider from the gateway's `cost_basis`: it names a pricing source, and gateways set it on unrelated providers.
+
+A stored dedicated catalog is restored only when its key matches the current gateway origin, enabled providers, `api` overrides, and `piProviderId` mappings.
 
 ## Classifiers
 

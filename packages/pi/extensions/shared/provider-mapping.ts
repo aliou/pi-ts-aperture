@@ -46,6 +46,12 @@ export function mapProxyProviders(
     });
 }
 
+export function localProviderIds(localModels: readonly AnyModel[]): string[] {
+  return [...new Set(localModels.map((model) => model.provider))]
+    .filter((id) => id !== "aperture")
+    .sort((a, b) => a.localeCompare(b));
+}
+
 /** One row per gateway target, regardless of how many local providers exist. */
 export function mapGatewayProxyProviders(
   localModels: readonly AnyModel[],
@@ -80,5 +86,6 @@ export function mapDedicatedProviders(
       name: provider.name,
       enabled: existing.get(provider.id)?.enabled ?? true,
       api: existing.get(provider.id)?.api,
+      piProviderId: existing.get(provider.id)?.piProviderId,
     }));
 }

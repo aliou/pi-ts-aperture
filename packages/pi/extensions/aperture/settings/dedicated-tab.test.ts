@@ -1,5 +1,6 @@
 import type { SettingsTheme } from "@aliou/pi-utils-settings";
 import { ApertureClient } from "@aliou/ts-aperture-client";
+import type { AnyModel } from "@earendil-works/pi-ai";
 import { describe, expect, test, vi } from "vitest";
 import { DEFAULT_CONFIG } from "../../shared/config/defaults";
 import type {
@@ -35,7 +36,11 @@ function setup(existing: ApertureConfig["dedicated"] = { providers: [] }) {
       gateway("typesafe", "TypeSafe", ["jev-latest"]),
     ]);
   let draft: ApertureConfig = { dedicated: existing };
-  const tab = buildDedicatedTab();
+  const tab = buildDedicatedTab(() => [
+    { provider: "anthropic" } as AnyModel,
+    { provider: "aperture" } as AnyModel,
+    { provider: "openai" } as AnyModel,
+  ]);
   const sections = tab.buildSections({
     resolved: DEFAULT_CONFIG as ResolvedConfig,
     setDraftForScope: (_scope, value) => {
@@ -67,6 +72,34 @@ describe("Dedicated provider settings", () => {
       const rendered = editor.render(80).join("\n");
       expect(rendered).toContain("Include provider");
       expect(rendered).not.toContain("Classifier models");
+    } finally {
+      providers.mockRestore();
+    }
+  });
+
+  test("maps a gateway provider to a Pi provider and back to auto", async () => {
+    const { editor, getDraft, providers } = setup();
+    const down = "\u001b[B";
+    const up = "\u001b[A";
+    const piProviderId = () =>
+      getDraft().dedicated?.providers?.[0]?.piProviderId;
+    try {
+      await vi.waitFor(() =>
+        expect(editor.render(80).join("\n")).toContain("Neuralwatt"),
+      );
+      editor.handleInput?.("\r");
+      expect(editor.render(80).join("\n")).toContain("auto (no match)");
+      editor.handleInput?.(down);
+      editor.handleInput?.(down);
+      editor.handleInput?.("\r");
+      expect(editor.render(80).join("\n")).not.toContain("aperture");
+      editor.handleInput?.(down);
+      editor.handleInput?.("\r");
+      expect(piProviderId()).toBe("anthropic");
+      editor.handleInput?.("\r");
+      editor.handleInput?.(up);
+      editor.handleInput?.("\r");
+      expect(piProviderId()).toBeUndefined();
     } finally {
       providers.mockRestore();
     }
