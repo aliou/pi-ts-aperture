@@ -788,6 +788,32 @@ describe("refreshModels / upstream base URL inference", () => {
     expect(models.map((m) => m.baseUrl)).toEqual([GATEWAY]);
   });
 
+  test("uses the mapped Pi provider ahead of other model-id matches", async () => {
+    getConfig.mockReturnValue(
+      dedicatedConfig(true, [
+        { id: "my-zai-alias", enabled: true, piProviderId: "zai" },
+      ]),
+    );
+    providersMock.mockResolvedValue([
+      gatewayProvider("my-zai-alias", ["glm-5.2"]),
+    ]);
+    const provider = register(() => [
+      nativeModel("openrouter", "glm-5.2", "https://openrouter.ai/api/v1"),
+      nativeModel("zai", "glm-5.2", "https://api.z.ai/api/coding/paas/v4", {
+        promptCache: { short: 300 },
+      }),
+    ]);
+
+    const models = await refresh(provider, memoryStore(), true);
+    expect(models).toMatchObject([
+      {
+        id: "my-zai-alias/glm-5.2",
+        baseUrl: GATEWAY,
+        promptCache: { short: 300 },
+      },
+    ]);
+  });
+
   // After dedicated registration the registry also contains `aperture`
   // provider models with gateway base URLs. Those must not pollute the lookup
   // (they would flip the inference back to /v1 on re-sync).
@@ -916,6 +942,27 @@ describe("refreshModels / api overrides", () => {
 
     const models = await refresh(provider, store, false);
     expect(models).toEqual([]);
+  });
+
+  test("rejects a stored catalog built under a different Pi provider mapping", async () => {
+    getConfig.mockReturnValue(
+      dedicatedConfig(true, [
+        { id: "renamed", enabled: true, piProviderId: "anthropic" },
+      ]),
+    );
+    providersMock.mockResolvedValue([gatewayProvider("renamed", ["m-1"])]);
+    const provider = register();
+    const store = memoryStore();
+    await refresh(provider, store, true);
+    const restored = await refresh(provider, store, false);
+    expect(restored).toHaveLength(1);
+
+    getConfig.mockReturnValue(
+      dedicatedConfig(true, [{ id: "renamed", enabled: true }]),
+    );
+
+    const stale = await refresh(provider, store, false);
+    expect(stale).toEqual([]);
   });
 
   test("restores a stored catalog keyed with the current api override", async () => {

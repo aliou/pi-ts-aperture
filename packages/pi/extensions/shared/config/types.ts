@@ -52,6 +52,11 @@ export interface DedicatedProviderConfig {
    * catalog key, so cached catalogs under a different api are never replayed.
    */
   api?: RoutableApi;
+  /**
+   * Pi provider whose model definitions these models use. Defaults to the one
+   * with the same id as the gateway provider.
+   */
+  piProviderId?: string;
 }
 
 /**

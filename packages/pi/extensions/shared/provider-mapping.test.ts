@@ -239,6 +239,15 @@ describe("mapDedicatedProviders", () => {
     expect(result[0].api).toBe("openai-responses");
   });
 
+  test("preserves an existing Pi provider mapping", () => {
+    const result = mapDedicatedProviders(
+      [gatewayProvider("renamed")],
+      [{ id: "renamed", enabled: true, piProviderId: "anthropic" }],
+    );
+
+    expect(result[0].piProviderId).toBe("anthropic");
+  });
+
   test("excludes passthrough (requires_client_auth) providers", () => {
     const result = mapDedicatedProviders(
       [

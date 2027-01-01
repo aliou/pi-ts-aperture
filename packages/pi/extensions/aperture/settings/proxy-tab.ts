@@ -15,7 +15,10 @@ import type {
   ProxiedProviderConfig,
   ResolvedConfig,
 } from "../../shared/config/loader";
-import { mapGatewayProxyProviders } from "../../shared/provider-mapping";
+import {
+  localProviderIds,
+  mapGatewayProxyProviders,
+} from "../../shared/provider-mapping";
 import { AsyncEditor } from "./async-editor";
 import { ModelMultiSelector } from "./model-multi-selector";
 import {
@@ -77,13 +80,7 @@ export function buildProxyTab(
                       baseUrl,
                     ).providers(signal);
                     const localModels = getKnownModels();
-                    const localIds = [
-                      ...new Set(
-                        localModels
-                          .map((model) => model.provider)
-                          .filter((id) => id !== "aperture"),
-                      ),
-                    ].sort((a, b) => a.localeCompare(b));
+                    const localIds = localProviderIds(localModels);
                     const rows = mapGatewayProxyProviders(
                       localModels,
                       gatewayProviders,
