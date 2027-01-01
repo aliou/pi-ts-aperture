@@ -6,14 +6,17 @@ import {
   PickRow,
   RowList,
   RowNote,
+  SheetFrame,
   useAction,
   useMessages,
+  useSheet,
   ValueRow,
 } from "@earendil-works/pi-roam/v1/web";
 import { useState } from "react";
 import { APERTURE_APIS, type ApertureCatalogProvider } from "./contract.ts";
 import { getApiForCompatibility, getSelectableApis } from "./dist/core.js";
 import { messages } from "./messages.ts";
+import { ProviderHeaders } from "./provider-headers.tsx";
 import { providerIcon } from "./provider-icons.tsx";
 import type { ApertureConfigure, ApertureHeld } from "./settings-types.ts";
 
@@ -33,7 +36,9 @@ export function ProviderSettings({
   const { t } = useMessages(messages);
   const action = useAction(held);
   const [open, setOpen] = useState(false);
+  const sheet = useSheet();
   const enabled = selection?.enabled ?? true;
+  const headers = selection?.headers ?? {};
   const editable = action.pending ? undefined : configure;
   const selectableApis = getSelectableApis(provider.compatibility).filter(
     (api): api is (typeof APERTURE_APIS)[number] =>
@@ -143,7 +148,25 @@ export function ProviderSettings({
             presentation="dropdown"
             value={selection?.piProviderId ?? AUTOMATIC}
           />
+          <ValueRow
+            label={t("headers")}
+            onChoose={() => sheet.open("headers")}
+            value={String(Object.keys(headers).length)}
+          />
         </RowList>
+      ) : null}
+      {sheet.isOpen("headers") ? (
+        <SheetFrame
+          onClose={sheet.close}
+          title={t("providerHeaders", provider.name)}
+        >
+          <ProviderHeaders
+            configure={configure}
+            headers={headers}
+            held={held}
+            provider={provider.id}
+          />
+        </SheetFrame>
       ) : null}
       <ErrorLine text={action.error} />
     </>

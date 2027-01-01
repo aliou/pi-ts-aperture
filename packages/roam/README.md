@@ -14,6 +14,7 @@ Settings provide:
 - A **Pi provider** choice for each gateway provider whose id differs from Pi's. It gives the models Pi's prompt cache lifetimes, input limits, and compatibility flags.
 - Prompt-cache retention and warming controls, shown once a model has prompt cache lifetimes. Both apply to every model of the Aperture provider.
 - Independent Referer and per-conversation session ID settings. Save an HTTP(S) Referer URL before turning it on. Session attribution uses `x-session-id` by default; add or remove header names one at a time.
+- Custom HTTP headers per upstream provider, sent with every request to its models. Header values are visible to anyone who can view the provider's settings.
 - A separate native MCP server thing for `/v1/mcp`, managed through Roam's MCP Settings.
 
 ## Development

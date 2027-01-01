@@ -46,6 +46,17 @@ export const messages = aperturePlugin.messages({
       "Use this provider's model definitions, including prompt cache lifetimes and compatibility.",
     automaticPiProvider: (name: string) => `Automatic (${name})`,
     noPiProviderMatch: "Automatic (no match)",
+    headers: "Headers",
+    headersHint:
+      "Sent with every request to this provider. Values are visible to anyone who can view these settings.",
+    providerHeaders: (name: string) => `${name} headers`,
+    noHeaders: "No headers.",
+    headerName: "Name",
+    headerValue: "Value",
+    saveHeader: "Save",
+    removeHeader: "Remove",
+    removeHeaderHint: (name: string) =>
+      `Requests to this provider will no longer include the ${name} header.`,
     catalogFailed: "The Aperture model catalog could not be refreshed.",
     noSignIn:
       "Aperture uses ambient Tailscale authentication; there is nothing to sign in to.",

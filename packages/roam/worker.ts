@@ -12,7 +12,11 @@ import {
 } from "@earendil-works/pi-roam/v1/worker";
 import { thingHarness } from "@earendil-works/pi-roam/v1/worker/harness";
 import { ModelProviderCode } from "@earendil-works/pi-roam/v1/worker/providers";
-import { ApertureProviderKind, SESSION_ID_PLACEHOLDER } from "./contract.ts";
+import {
+  ApertureProviderKind,
+  PROVIDER_HEADERS_ENV,
+  SESSION_ID_PLACEHOLDER,
+} from "./contract.ts";
 import {
   APERTURE_OPENAI_DECISIONS_API,
   APERTURE_SYSTEM_ONE_API,
@@ -20,6 +24,8 @@ import {
   createDedicatedProvider,
   createOpenAIDecisionsClassifier,
   createSystemOneClassifier,
+  type HeadersByProvider,
+  requestHeaders,
 } from "./dist/core.js";
 
 const classifierApis = {
@@ -62,7 +68,13 @@ function withRoamSessionHeaders(streams: ProviderStreams): ProviderStreams {
   return next;
 }
 
-async function requestProvider(): Promise<Provider> {
+function configuredHeaders(
+  env: Record<string, string> | undefined,
+): HeadersByProvider {
+  return JSON.parse(env?.[PROVIDER_HEADERS_ENV] ?? "{}");
+}
+
+export async function requestProvider(): Promise<Provider> {
   const [openai, anthropic, google, vertex, bedrock] = await Promise.all([
     loadProvider("openai"),
     loadProvider("anthropic"),
@@ -82,7 +94,7 @@ async function requestProvider(): Promise<Provider> {
     const provider = byApi.get(api);
     return provider && withRoamSessionHeaders(provider);
   };
-  return createDedicatedProvider(
+  const provider = createDedicatedProvider(
     "",
     async () => [],
     upstreams,
@@ -90,6 +102,33 @@ async function requestProvider(): Promise<Provider> {
     { createAssistantMessageEventStream, isModelType },
     [],
   );
+  const headersFor = (
+    model: { id: string },
+    options:
+      | { headers?: ProviderHeaders; env?: Record<string, string> }
+      | undefined,
+  ) =>
+    requestHeaders(configuredHeaders(options?.env), model.id, options?.headers);
+  return {
+    ...provider,
+    stream: (model, context, options) =>
+      provider.stream(model, context, {
+        ...options,
+        headers: headersFor(model, options),
+      } as typeof options),
+    streamSimple: (model, context, options) =>
+      provider.streamSimple(model, context, {
+        ...options,
+        headers: headersFor(model, options),
+      }),
+    classify:
+      provider.classify &&
+      ((model, context, options) =>
+        provider.classify!(model, context, {
+          ...options,
+          headers: headersFor(model, options),
+        })),
+  };
 }
 
 export default defineFacet((_host, self) => {

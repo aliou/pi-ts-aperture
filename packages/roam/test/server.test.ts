@@ -19,6 +19,7 @@ import {
 import { ApertureProviderKind, SESSION_ID_PLACEHOLDER } from "../contract.ts";
 import { aperturePlugin } from "../plugin.ts";
 import apertureServer from "../server.ts";
+import { requestProvider } from "../worker.ts";
 
 const ROOT = fileURLToPath(new URL("../", import.meta.url));
 const GATEWAY = "https://ai.example.ts.net";
@@ -271,6 +272,49 @@ test("keeps the choices of a provider made with an allow list", async () => {
   });
 });
 
+test("keeps a provider's headers when its other settings change", async () => {
+  serveModels(["claude-a"]);
+  const provider = await server.thingIn(server.pi, "Aperture", {
+    baseUrl: GATEWAY,
+  });
+  const person = await adminOf(provider);
+  const gatewayProvider = "anthropic";
+  const model = "anthropic/claude-a";
+  await server.holding(person, server.pi, provider, async (ref, ctx) => {
+    await ref.setPiProviderId!(
+      { provider: gatewayProvider, piProviderId: "anthropic" },
+      ctx,
+    );
+    await ref.setProviderHeaders!(
+      { provider: gatewayProvider, headers: { "X-Tools": "off" } },
+      ctx,
+    );
+    await ref.setModelEnabled!(
+      { provider: gatewayProvider, model, enabled: false },
+      ctx,
+    );
+    await ref.setOverride!({ model, patch: { maxTokens: 1_000 } }, ctx);
+    await ref.setProviderApi!(
+      { provider: gatewayProvider, api: "anthropic-messages" },
+      ctx,
+    );
+    await ref.setProviderEnabled!(
+      { provider: gatewayProvider, enabled: false },
+      ctx,
+    );
+    assert.deepEqual(ref.providers.value, [
+      {
+        id: gatewayProvider,
+        enabled: false,
+        api: "anthropic-messages",
+        piProviderId: "anthropic",
+        disabledModels: [model],
+        headers: { "x-tools": "off" },
+      },
+    ]);
+  });
+});
+
 test("overrides a model's limits and reasoning until they are reset", async () => {
   serveModels(["claude-a"]);
   const provider = await server.thingIn(server.pi, "Aperture", {
@@ -488,6 +532,80 @@ test("controls request attribution", async () => {
       },
     });
   });
+});
+
+test("sends a provider's headers without refreshing the catalog", async () => {
+  const person = await server.person("Ann");
+  const provider = await server.thingIn(server.pi, "Aperture", {
+    baseUrl: GATEWAY,
+  });
+  await server.role(
+    server.pi,
+    provider,
+    { kind: "person", person: person.person },
+    "admin",
+  );
+  const fetches = fetchMock.mock.callCount();
+  await server.holding(person, server.pi, provider, async (ref, ctx) => {
+    await ref.setProviderHeaders!(
+      { provider: "anthropic", headers: { "X-Tools": "off" } },
+      ctx,
+    );
+    await assert.rejects(
+      ref.setProviderHeaders!(
+        { provider: "anthropic", headers: { "not a header": "off" } },
+        ctx,
+      ),
+      /valid HTTP headers/,
+    );
+    assert.deepEqual(ref.providers.value, [
+      { id: "anthropic", enabled: true, headers: { "x-tools": "off" } },
+    ]);
+  });
+  assert.equal(fetchMock.mock.callCount(), fetches);
+  const auth = await server.holding(
+    { kind: "server" },
+    server.pi,
+    provider,
+    async (ref) => ref.authorize!({}, context),
+  );
+  const code = await requestProvider();
+  const sent = async (id: string) => {
+    const requests: Request[] = [];
+    await code
+      .streamSimple(
+        {
+          id,
+          name: id,
+          provider: "aperture",
+          api: "anthropic-messages",
+          baseUrl: GATEWAY,
+          reasoning: false,
+          input: ["text"],
+          cost: { input: 0, output: 0, cacheRead: 0, cacheWrite: 0 },
+          contextWindow: 1000,
+          maxTokens: 100,
+        },
+        { messages: [{ role: "user", content: "Hi", timestamp: 0 }] },
+        {
+          ...auth.auth,
+          env: auth.env,
+          sessionId: "session-1",
+          maxRetries: 0,
+          fetch: async (input, init) => {
+            requests.push(new Request(input, init));
+            return new Response("{}", { status: 400 });
+          },
+        },
+      )
+      .result();
+    assert.equal(requests.length, 1);
+    return requests[0]!.headers;
+  };
+  const headers = await sent("anthropic/claude-test");
+  assert.equal(headers.get("x-tools"), "off");
+  assert.equal(headers.get("x-session-id"), "session-1");
+  assert.equal((await sent("acme/claude-test")).has("x-tools"), false);
 });
 
 test("changes the gateway only after validating its catalog", async () => {

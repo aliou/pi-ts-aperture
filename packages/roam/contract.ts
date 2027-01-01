@@ -51,6 +51,15 @@ const ApertureProviderSelectionV3 = obj({
   models: opt(arr(str())),
 });
 
+const ApertureProviderSelectionV4 = obj({
+  id: str({ min: 1 }),
+  enabled: bool(),
+  api: opt(ApertureApi),
+  piProviderId: opt(str({ min: 1 })),
+  models: opt(arr(str())),
+  disabledModels: opt(arr(str())),
+});
+
 export const ApertureProviderSelection = obj({
   id: str({ min: 1 }),
   enabled: bool(),
@@ -58,6 +67,7 @@ export const ApertureProviderSelection = obj({
   piProviderId: opt(str({ min: 1 })),
   models: opt(arr(str())),
   disabledModels: opt(arr(str())),
+  headers: opt(map(str())),
 });
 
 const TokenLimit = int({ min: 1 });
@@ -107,6 +117,7 @@ export const ApertureAttribution = obj({
 });
 
 export const SESSION_ID_PLACEHOLDER = "$aperture-session-id";
+export const PROVIDER_HEADERS_ENV = "APERTURE_PROVIDER_HEADERS";
 
 export const ApertureProviderKind = aperturePlugin
   .thing("provider", {
@@ -214,7 +225,7 @@ export const ApertureProviderKind = aperturePlugin
   .evolve(
     (e) =>
       e
-        .state("providers", arr(ApertureProviderSelection))
+        .state("providers", arr(ApertureProviderSelectionV4))
         .addMethod("model", obj({ model: str() }), ModelView)
         .addMethod(
           "setOverride",
@@ -227,6 +238,36 @@ export const ApertureProviderKind = aperturePlugin
             "setProviderEnabled",
             "setProviderApi",
             "setPiProviderId",
+            "setModelEnabled",
+            "setAttribution",
+            "setMcpEnabled",
+            "model",
+            "setOverride",
+          ],
+        }),
+    {
+      input: obj({
+        baseUrl: str({ min: 1 }),
+        providers: opt(arr(ApertureProviderSelectionV4)),
+      }),
+    },
+  )
+  .evolve(
+    (e) =>
+      e
+        .state("providers", arr(ApertureProviderSelection))
+        .addMethod(
+          "setProviderHeaders",
+          obj({ provider: str(), headers: map(str()) }),
+          nul(),
+        )
+        .changeTick("configure", {
+          gives: [
+            "setBaseUrl",
+            "setProviderEnabled",
+            "setProviderApi",
+            "setPiProviderId",
+            "setProviderHeaders",
             "setModelEnabled",
             "setAttribution",
             "setMcpEnabled",

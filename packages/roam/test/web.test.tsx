@@ -4,7 +4,7 @@ import {
   pageStandIns,
 } from "@earendil-works/pi-roam/v1/testing/page";
 import { useState } from "react";
-import { afterEach, beforeEach, expect, test, vi } from "vitest";
+import { afterEach, assert, beforeEach, expect, test, vi } from "vitest";
 import { AttributionSettings } from "../attribution-settings.tsx";
 import { ModelList } from "../model-list.tsx";
 import { ProviderSettings } from "../provider-settings.tsx";
@@ -328,6 +328,70 @@ test("maps a gateway provider to a Pi provider", async () => {
     { provider: "renamed", piProviderId: "anthropic" },
     expect.any(Object),
   );
+});
+
+test("adds, edits and removes a provider's headers in a sheet", async () => {
+  function HeadersFixture() {
+    const [headers, setHeaders] = useState<Record<string, string>>({});
+    const configure = {
+      setProviderHeaders: async (change) => {
+        setHeaders(change.headers);
+        return null;
+      },
+    } satisfies Pick<ApertureConfigure, "setProviderHeaders">;
+    return (
+      <ProviderSettings
+        held={{} as ApertureHeld}
+        configure={configure as ApertureConfigure}
+        selection={{ id: "acme", enabled: true, headers }}
+        provider={{
+          id: "acme",
+          name: "Acme",
+          description: "",
+          compatibility: { openai_chat: true },
+          models: [],
+        }}
+      />
+    );
+  }
+  page.render(<HeadersFixture />);
+  await page.user.click(await page.screen.findByText("Acme"));
+  await page.user.click(await page.screen.findByText("Headers"));
+  await page.screen.findByText("No headers.");
+  const name = await page.screen.findByRole("textbox", { name: "Name" });
+  const value = await page.screen.findByRole("textbox", { name: "Value" });
+  const save = await page.screen.findByRole("button", { name: "Save" });
+
+  await page.user.type(name, "X-Tools");
+  await page.user.type(value, "off");
+  await page.user.click(save);
+  await page.user.click(await page.screen.findByText("x-tools"));
+  expect((value as HTMLInputElement).value).toBe("off");
+
+  await page.user.clear(value);
+  await page.user.type(value, "on{Enter}");
+  await page.screen.findByText("on");
+  expect(page.screen.queryByText("off")).toBeNull();
+
+  await page.user.click(await page.screen.findByText("x-tools"));
+  await page.user.clear(name);
+  await page.user.type(name, "X-Auth");
+  await page.user.click(save);
+  await page.screen.findByText("x-auth");
+  expect(page.screen.queryByText("x-tools")).toBeNull();
+
+  await page.user.click(await page.screen.findByText("x-auth"));
+  await page.user.click(
+    await page.screen.findByRole("button", { name: "Remove" }),
+  );
+  await page.screen.findByText(
+    "Requests to this provider will no longer include the x-auth header.",
+  );
+  const confirm = page.screen.getAllByRole("button", { name: "Remove" }).at(-1);
+  assert(confirm, "the removal should ask for confirmation");
+  await page.user.click(confirm);
+  await page.screen.findByText("No headers.");
+  expect(page.errors).toEqual([]);
 });
 
 test("enables MCP through the provider configuration", async () => {
