@@ -28,6 +28,14 @@ const INTRINSIC_COMPAT_KEYS = [
   "forceAdaptiveThinking",
 ] as const;
 
+const ENDPOINT_FIELDS = [
+  "compat",
+  "promptCache",
+  "inputLimits",
+  "samplingParams",
+  "samplingParamsByThinkingLevel",
+] as const satisfies readonly (keyof ModelMetadata & keyof Model<Api>)[];
+
 interface RegistryMatch {
   model: Model<Api>;
   providerExact: boolean;
@@ -46,12 +54,6 @@ function findRegistryMatch(
   return byId ? { model: byId, providerExact: false } : null;
 }
 
-/**
- * Apply Pi registry metadata for one gateway model onto `metadata`. A
- * provider-exact match copies everything including cost and `compat`; a
- * model-id fallback match copies capabilities only (cost and endpoint
- * quirks are provider-specific). No match leaves `metadata` untouched.
- */
 export function applyRegistryMetadata(
   metadata: ModelMetadata,
   registryModels: readonly Model<Api>[],
@@ -71,7 +73,11 @@ export function applyRegistryMetadata(
   if (model.maxTokens > 0) metadata.maxTokens = model.maxTokens;
   if (providerExact) {
     if (hasCost(model.cost)) metadata.cost = model.cost;
-    if (model.compat) metadata.compat = model.compat;
+    for (const key of ENDPOINT_FIELDS) {
+      if (model[key] !== undefined) {
+        Object.assign(metadata, { [key]: model[key] });
+      }
+    }
     return;
   }
 

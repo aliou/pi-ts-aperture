@@ -1,26 +1,3 @@
-/**
- * Model metadata resolution for dedicated mode.
- *
- * Aperture's `/v1/models` only reports model ids and pricing, so capability
- * metadata (vision input, reasoning, context window, output limit) must come
- * from elsewhere. This module layers two sources on top of the safe defaults:
- *
- * 1. models.dev catalog (`models-dev.ts`) - broad coverage, fetched
- *    best-effort at refresh time.
- * 2. Pi's native model registry (`pi-registry.ts`) - authoritative when it
- *    knows the model (includes `thinkingLevelMap` and `compat`, which
- *    models.dev lacks).
- *
- * The registry wins over models.dev; gateway pricing is applied later by the
- * caller and wins over both. Matching prefers an exact provider-id + model-id
- * match. A model-id-only fallback match copies capabilities but never cost
- * (the same model id can be served with different pricing by e.g. OpenRouter).
- * It copies only the model-intrinsic `compat` fields
- * (`supportsDeveloperRole`, `maxTokensField`,
- * `requiresReasoningContentOnAssistantMessages`) - endpoint quirks such as
- * `supportsStore` or `deferredToolsMode` are provider-specific and stay out.
- */
-
 import type { Api, Model } from "@earendil-works/pi-ai";
 import { applyModelsDevMetadata, type ModelsDevCatalog } from "./models-dev";
 import { applyRegistryMetadata } from "./pi-registry";
