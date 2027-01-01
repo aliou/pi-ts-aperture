@@ -123,6 +123,7 @@ export default function createApertureProvider(
     upstreams,
     classifierApis,
     { createAssistantMessageEventStream, isModelType },
+    [],
     provenanceHeaders,
   );
 }

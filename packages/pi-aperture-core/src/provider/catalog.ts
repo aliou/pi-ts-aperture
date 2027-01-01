@@ -39,6 +39,7 @@ export interface DedicatedProviderSelection {
   api?: Api;
   piProviderId?: string;
   models?: readonly string[];
+  headers?: Readonly<Record<string, string>>;
 }
 
 /**

@@ -88,6 +88,7 @@ async function requestProvider(): Promise<Provider> {
     upstreams,
     classifierApis,
     { createAssistantMessageEventStream, isModelType },
+    [],
   );
 }
 
