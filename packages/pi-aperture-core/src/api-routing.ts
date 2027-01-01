@@ -9,7 +9,7 @@ import type {
   TranscriptContext,
 } from "@earendil-works/pi-ai";
 import { embedsModelIdInPath } from "./base-url-routing";
-import { withModelId, withRequestModelId } from "./model-id";
+import { splitModelId, withModelId, withRequestModelId } from "./model-id";
 
 export type ApiUpstreams = (api: Api) => ProviderStreams | undefined;
 
@@ -31,9 +31,7 @@ function upstreamFor(upstreams: ApiUpstreams, model: Model<Api>) {
  */
 function requestModel(model: Model<Api>): Model<Api> {
   if (!embedsModelIdInPath(model.api)) return model;
-  const slash = model.id.indexOf("/");
-  if (slash === -1) return model;
-  return { ...model, id: model.id.slice(slash + 1) };
+  return { ...model, id: splitModelId(model.id).modelId };
 }
 
 /** Stream by dispatching to the upstream Pi API the model routes through. */
