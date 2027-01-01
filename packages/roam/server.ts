@@ -81,7 +81,7 @@ const BaseUrl = aperturePlugin.thingValue(ApertureProviderKind, "base-url", {
   empty: "",
 });
 const Providers = aperturePlugin.thingValue(ApertureProviderKind, "providers", {
-  version: 2,
+  version: 3,
   schema: arr(ApertureProviderSelection),
   empty: [],
   migrate: (old) => old as Static<typeof ApertureProviderSelection>[],
@@ -556,6 +556,16 @@ export default defineFacet((host, self) => {
                   ? { ...entry, api: api ?? undefined }
                   : entry,
               ),
+            ctx,
+          ),
+        setPiProviderId: async ({ provider, piProviderId }, ctx) =>
+          updateSelection(
+            (current) =>
+              current.map((entry) => {
+                if (entry.id !== provider) return entry;
+                const { piProviderId: _previous, ...rest } = entry;
+                return piProviderId === null ? rest : { ...rest, piProviderId };
+              }),
             ctx,
           ),
         setModelEnabled: async ({ provider, model, enabled }, ctx) => {

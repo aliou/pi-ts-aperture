@@ -34,10 +34,18 @@ const ApertureProviderSelectionV1 = obj({
   api: opt(ApertureApi),
 });
 
+const ApertureProviderSelectionV2 = obj({
+  id: str({ min: 1 }),
+  enabled: bool(),
+  api: opt(ApertureApi),
+  models: opt(arr(str())),
+});
+
 export const ApertureProviderSelection = obj({
   id: str({ min: 1 }),
   enabled: bool(),
   api: opt(ApertureApi),
+  piProviderId: opt(str({ min: 1 })),
   models: opt(arr(str())),
 });
 
@@ -95,7 +103,7 @@ export const ApertureProviderKind = aperturePlugin
   .evolve(
     (e) =>
       e
-        .state("providers", arr(ApertureProviderSelection))
+        .state("providers", arr(ApertureProviderSelectionV2))
         .addState("catalogProviders", arr(ApertureCatalogProvider))
         .addMethod(
           "setProviderEnabled",
@@ -119,7 +127,7 @@ export const ApertureProviderKind = aperturePlugin
     {
       input: obj({
         baseUrl: str({ min: 1 }),
-        providers: opt(arr(ApertureProviderSelection)),
+        providers: opt(arr(ApertureProviderSelectionV2)),
       }),
       for: { configure: "people" },
     },
@@ -148,4 +156,34 @@ export const ApertureProviderKind = aperturePlugin
       .addState("definitions", arr(unknown() as Schema<JsonValue>))
       .args("setAttribution", ApertureAttribution),
   )
-  .evolve((e) => e.removeState("definitions"));
+  .evolve((e) => e.removeState("definitions"))
+  .evolve(
+    (e) =>
+      e
+        .state("providers", arr(ApertureProviderSelection))
+        .addMethod(
+          "setPiProviderId",
+          obj({
+            provider: str(),
+            piProviderId: union([str({ min: 1 }), nul()]),
+          }),
+          nul(),
+        )
+        .changeTick("configure", {
+          gives: [
+            "setBaseUrl",
+            "setProviderEnabled",
+            "setProviderApi",
+            "setPiProviderId",
+            "setModelEnabled",
+            "setAttribution",
+            "setMcpEnabled",
+          ],
+        }),
+    {
+      input: obj({
+        baseUrl: str({ min: 1 }),
+        providers: opt(arr(ApertureProviderSelection)),
+      }),
+    },
+  );

@@ -43,6 +43,11 @@ export const messages = aperturePlugin.messages({
     automaticApi: (api: string) => `Automatic (${api})`,
     apiIgnored: (api: string) =>
       `${api} is not served by the gateway for this provider; the automatic choice is used.`,
+    piProviderId: "Pi provider",
+    piProviderHint:
+      "Use this provider's model definitions, including prompt cache lifetimes and compatibility.",
+    automaticPiProvider: (name: string) => `Automatic (${name})`,
+    noPiProviderMatch: "Automatic (no match)",
     catalogFailed: "The Aperture model catalog could not be refreshed.",
     noSignIn:
       "Aperture uses ambient Tailscale authentication; there is nothing to sign in to.",

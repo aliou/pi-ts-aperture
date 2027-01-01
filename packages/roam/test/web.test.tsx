@@ -186,6 +186,33 @@ test("offers only the APIs the gateway reports compatible", async () => {
   );
 });
 
+test("maps a gateway provider to a Pi provider", async () => {
+  const setPiProviderId = vi.fn().mockResolvedValue(null);
+  page.render(
+    <ProviderSettings
+      held={{} as ApertureHeld}
+      configure={{ setPiProviderId } as unknown as ApertureConfigure}
+      selection={{ id: "renamed", enabled: true }}
+      provider={{
+        id: "renamed",
+        name: "Renamed",
+        description: "",
+        compatibility: { anthropic_messages: true },
+        models: [],
+      }}
+    />,
+  );
+  await page.user.click(await page.screen.findByText("Renamed"));
+  await page.user.click(await page.screen.findByText("Automatic (no match)"));
+  await page.user.click(
+    await page.screen.findByRole("option", { name: "Anthropic" }),
+  );
+  expect(setPiProviderId).toHaveBeenCalledWith(
+    { provider: "renamed", piProviderId: "anthropic" },
+    expect.any(Object),
+  );
+});
+
 test("enables MCP through the provider configuration", async () => {
   const setMcpEnabled = vi.fn().mockResolvedValue(null);
   page.render(
