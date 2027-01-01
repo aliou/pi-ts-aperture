@@ -53,7 +53,6 @@ export interface ApertureProviderOptions {
    * base URLs for the gateway's models.
    */
   registryModels?: () => readonly AnyModel[];
-  /** Gateway providers to include and their api overrides. Empty = all callable providers. */
   providers?: readonly DedicatedProviderSelection[];
   /** Referer and session-id provenance headers. On by default. */
   provenance?: ProvenanceOptions;
@@ -102,6 +101,7 @@ export default function createApertureProvider(
     throw new Error("Aperture provider requires a gateway baseUrl");
   }
   const baseUrl = providerBaseUrl(gatewayUrl);
+  const providers = options.providers ?? [];
   const provenanceHeaders = provenanceRequestHeaders(options.provenance);
   const upstreams: ApiUpstreams = (api) => {
     const upstream = lazyUpstreams(api);
@@ -115,7 +115,7 @@ export default function createApertureProvider(
       refreshDedicatedCatalog(context, {
         gatewayUrl,
         baseUrl,
-        providers: options.providers ?? [],
+        providers,
         getRegistryModels: options.registryModels ?? (() => []),
         classifierApis,
         getModelType,
@@ -123,7 +123,7 @@ export default function createApertureProvider(
     upstreams,
     classifierApis,
     { createAssistantMessageEventStream, isModelType },
-    [],
+    providers,
     provenanceHeaders,
   );
 }
