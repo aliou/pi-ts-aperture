@@ -1004,6 +1004,39 @@ describe("refreshModels / classifier models", () => {
   });
 });
 
+describe("dedicated provider headers", () => {
+  test("applies changed headers to a catalog cached before the change", async () => {
+    providersMock.mockResolvedValue([
+      gatewayProviderWithModels("acme", { score: { system_one: true } }),
+    ]);
+    const store = memoryStore();
+    getConfig.mockReturnValue(
+      dedicatedConfig(true, [{ id: "acme", enabled: true }]),
+    );
+    await refresh(register(), store, true);
+
+    getConfig.mockReturnValue(
+      dedicatedConfig(true, [
+        { id: "acme", enabled: true, headers: { "x-tools": "off" } },
+      ]),
+    );
+    const provider = register();
+    const [model] = await refresh(provider, store, false);
+    const fetchMock = vi.fn<typeof fetch>(
+      async () => new Response("{}", { status: 400 }),
+    );
+    await provider?.classify?.(
+      model as ClassifierModel<ClassifierApi>,
+      { state: {}, questions: {} },
+      { apiKey: "-", fetch: fetchMock },
+    );
+
+    expect(providersMock).toHaveBeenCalledOnce();
+    const headers = new Headers(fetchMock.mock.calls[0]?.[1]?.headers);
+    expect(headers.get("x-tools")).toBe("off");
+  });
+});
+
 describe("dedicated provider classify", () => {
   test("routes System One calls to the gateway with placeholder auth", async () => {
     providersMock.mockResolvedValue([

@@ -248,6 +248,15 @@ describe("mapDedicatedProviders", () => {
     expect(result[0].piProviderId).toBe("anthropic");
   });
 
+  test("preserves existing headers", () => {
+    const result = mapDedicatedProviders(
+      [gatewayProvider("openrouter")],
+      [{ id: "openrouter", enabled: true, headers: { "x-tools": "off" } }],
+    );
+
+    expect(result[0].headers).toEqual({ "x-tools": "off" });
+  });
+
   test("excludes passthrough (requires_client_auth) providers", () => {
     const result = mapDedicatedProviders(
       [

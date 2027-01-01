@@ -19,6 +19,7 @@ import {
   mapDedicatedProviders,
 } from "../../shared/provider-mapping";
 import { AsyncEditor } from "./async-editor";
+import { providerHeadersField } from "./provider-headers";
 import {
   apiSelectionField,
   boolLabel,
@@ -174,6 +175,16 @@ export function buildDedicatedTab(
                                   localIds,
                                   theme: settingsTheme,
                                   onChange: persistProviders,
+                                }),
+                                providerHeadersField({
+                                  id: `dedicated.provider.${p.id}.headers`,
+                                  title: `${p.name ?? p.id} headers`,
+                                  theme: settingsTheme,
+                                  getValue: () => p.headers ?? {},
+                                  setValue: (headers) => {
+                                    p.headers = headers;
+                                    persistProviders();
+                                  },
                                 }),
                               ],
                               theme: settingsTheme,

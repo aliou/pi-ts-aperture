@@ -104,4 +104,41 @@ describe("Dedicated provider settings", () => {
       providers.mockRestore();
     }
   });
+
+  test("adds, edits and removes a provider's headers", async () => {
+    const { editor, getDraft, providers } = setup();
+    const press = (...keys: string[]) => {
+      for (const key of keys) editor.handleInput?.(key);
+    };
+    const up = "\x1b[A";
+    const enter = "\r";
+    const clearLine = "\x15";
+    const savedHeaders = () =>
+      getDraft().dedicated?.providers?.find(({ id }) => id === "neuralwatt")
+        ?.headers;
+    try {
+      await vi.waitFor(() =>
+        expect(editor.render(80).join("\n")).toContain("Neuralwatt"),
+      );
+      press(enter, up, enter);
+      expect(editor.render(80).join("\n")).toContain("Add header");
+
+      press(enter, ..."not a header", enter);
+      expect(editor.render(80).join("\n")).toContain(
+        "Enter a header as Name: value",
+      );
+      expect(savedHeaders()).toBeUndefined();
+
+      press(clearLine, ..."X-Url: https://acme.test", enter);
+      expect(savedHeaders()).toEqual({ "x-url": "https://acme.test" });
+
+      press(enter, clearLine, ..."off", enter);
+      expect(savedHeaders()).toEqual({ "x-url": "off" });
+
+      press(enter, clearLine, enter);
+      expect(savedHeaders()).toEqual({});
+    } finally {
+      providers.mockRestore();
+    }
+  });
 });

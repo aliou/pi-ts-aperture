@@ -87,5 +87,6 @@ export function mapDedicatedProviders(
       enabled: existing.get(provider.id)?.enabled ?? true,
       api: existing.get(provider.id)?.api,
       piProviderId: existing.get(provider.id)?.piProviderId,
+      headers: existing.get(provider.id)?.headers,
     }));
 }

@@ -149,6 +149,13 @@
         "piProviderId": {
           "type": "string",
           "description": "Pi provider whose model definitions these models use. Defaults to the one with the same id as the gateway provider."
+        },
+        "headers": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          },
+          "description": "HTTP headers sent with every request to this provider's models."
         }
       },
       "required": [
