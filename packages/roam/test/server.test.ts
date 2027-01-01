@@ -8,6 +8,7 @@ import {
   type SessionId,
   until,
 } from "@earendil-works/pi-roam/v1";
+import { loadProvider } from "@earendil-works/pi-roam/v1/server";
 import { ModelDefinitions } from "@earendil-works/pi-roam/v1/server/providers";
 import {
   type KindServer,
@@ -187,6 +188,68 @@ test("filters models and providers through configuration methods", async () => {
       ctx,
     );
     assert.equal(ref.routes.value.length, 0);
+  });
+});
+
+test("maps a renamed gateway provider to a Pi provider's definitions", async () => {
+  const [native] = (await loadProvider("anthropic"))!.getModels();
+  assert.ok(native?.promptCache);
+  fetchMock.mock.mockImplementation(
+    async (input: string | URL | Request) =>
+      new Response(
+        JSON.stringify(
+          String(input) === `${GATEWAY}/v1/models`
+            ? {
+                data: [
+                  {
+                    id: native.id,
+                    supported_endpoints: ["/v1/messages"],
+                    metadata: { provider: { id: "renamed", name: "Renamed" } },
+                  },
+                ],
+              }
+            : {},
+        ),
+      ),
+  );
+  const person = await server.person("Ann");
+  const provider = await server.thingIn(server.pi, "Aperture", {
+    baseUrl: GATEWAY,
+  });
+  await server.role(
+    server.pi,
+    provider,
+    { kind: "person", person: person.person },
+    "admin",
+  );
+  const registry = await server.host.registry(ModelDefinitions, context);
+  const definition = () =>
+    server.host.root(
+      (ctx) =>
+        registry.value
+          .get(ApertureProviderKind.name)
+          ?.value.definition(provider, `renamed/${native.id}`, ctx),
+      context,
+    );
+  await server.holding(person, server.pi, provider, async (ref, ctx) => {
+    await ref.setPiProviderId!(
+      { provider: "renamed", piProviderId: "anthropic" },
+      ctx,
+    );
+    assert.equal(ref.providers.value[0]?.piProviderId, "anthropic");
+    assert.partialDeepStrictEqual(await definition(), {
+      promptCache: native.promptCache,
+      compat: native.compat,
+    });
+    await ref.setPiProviderId!(
+      { provider: "renamed", piProviderId: null },
+      ctx,
+    );
+    assert.equal(ref.providers.value[0]?.piProviderId, undefined);
+    assert.equal(
+      Object.hasOwn((await definition()) as object, "promptCache"),
+      false,
+    );
   });
 });
 

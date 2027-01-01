@@ -1,5 +1,6 @@
 import { Search, Stack, Switch, Text } from "@earendil-works/elanor-react";
 import type { Static } from "@earendil-works/pi-roam/v1";
+import { BUILT_IN_PROVIDERS } from "@earendil-works/pi-roam/v1/providers";
 import {
   ErrorLine,
   PickRow,
@@ -18,6 +19,8 @@ import { getApiForCompatibility, getSelectableApis } from "./dist/core.js";
 import { messages } from "./messages.ts";
 import { providerIcon } from "./provider-icons.tsx";
 import type { ApertureConfigure, ApertureHeld } from "./settings-types.ts";
+
+const AUTOMATIC = "auto" as const;
 
 export function ProviderSettings({
   held,
@@ -43,8 +46,24 @@ export function ProviderSettings({
   );
   const resolvedApi = getApiForCompatibility(provider.compatibility);
   const apiOptions = [
-    { value: "auto" as const, label: t("automaticApi", resolvedApi) },
+    { value: AUTOMATIC, label: t("automaticApi", resolvedApi) },
     ...selectableApis.map((api) => ({ value: api, label: api })),
+  ];
+  const sameId = BUILT_IN_PROVIDERS.find(
+    ({ providerType }) => providerType === provider.id,
+  );
+  const piProviderOptions = [
+    {
+      value: AUTOMATIC,
+      label:
+        sameId === undefined
+          ? t("noPiProviderMatch")
+          : t("automaticPiProvider", sameId.name),
+    },
+    ...BUILT_IN_PROVIDERS.map(({ providerType, name }) => ({
+      value: providerType as string,
+      label: name,
+    })),
   ];
   const shown = provider.models.filter((model) =>
     `${model.name} ${model.id}`.toLowerCase().includes(query.toLowerCase()),
@@ -92,7 +111,7 @@ export function ProviderSettings({
                       editable.setProviderApi(
                         {
                           provider: provider.id,
-                          api: api === "auto" ? null : api,
+                          api: api === AUTOMATIC ? null : api,
                         },
                         ctx,
                       ),
@@ -103,13 +122,35 @@ export function ProviderSettings({
               selection?.api !== undefined &&
               selectableApis.includes(selection.api)
                 ? selection.api
-                : "auto"
+                : AUTOMATIC
             }
           />
           {selection?.api !== undefined &&
           !selectableApis.includes(selection.api) ? (
             <RowNote>{t("apiIgnored", selection.api)}</RowNote>
           ) : null}
+          <PickRow
+            description={t("piProviderHint")}
+            label={t("piProviderId")}
+            onPick={
+              editable === undefined
+                ? undefined
+                : (piProviderId) =>
+                    void action.run((ctx) =>
+                      editable.setPiProviderId(
+                        {
+                          provider: provider.id,
+                          piProviderId:
+                            piProviderId === AUTOMATIC ? null : piProviderId,
+                        },
+                        ctx,
+                      ),
+                    )
+            }
+            options={piProviderOptions}
+            presentation="dropdown"
+            value={selection?.piProviderId ?? AUTOMATIC}
+          />
           <ValueRow
             label={t("models")}
             onChoose={() => sheet.open("models")}
